@@ -96,4 +96,27 @@
 <dialog id="auction-dialog" class="modal"><form method="dialog" class="modal-box" id="bid-form"><button class="modal-close" value="cancel">×</button><span class="section-kicker">PUJA GRATUITA</span><h2 id="bid-title">Participar en subasta</h2><label>Tu número de celular<input id="bid-phone" type="tel" inputmode="tel" placeholder="+505 8888 8888" required></label><label>Tu oferta (C$)<input id="bid-amount" type="number" min="1" step="1" required></label><label class="checkline"><input id="bid-consent" type="checkbox" required> Acepto las reglas y autorizo el uso de mi número para contactarme sobre esta subasta.</label><button class="btn btn-primary" type="submit">Enviar puja</button><p class="small-muted">No pagas por pujar. El ganador deberá cumplir las condiciones de la subasta.</p></form></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script><script src="app.js"></script>
+<script>
+/* Navegación de respaldo: mantiene accesibles las secciones aunque falle app.js. */
+(function(){
+ document.addEventListener('click',function(e){
+  const game=e.target.closest('[data-game]');
+  if(game){if(typeof window.startGame==='function'){e.preventDefault();window.startGame(game.dataset.game)}return}
+  const control=e.target.closest('[data-view],[data-go]');
+  if(!control)return;
+  const view=control.dataset.view||control.dataset.go;
+  if(!view)return;
+  const target=document.getElementById('view-'+view);
+  if(!target)return;
+  e.preventDefault();
+  document.querySelectorAll('.view').forEach(function(section){section.classList.toggle('active',section===target)});
+  document.querySelectorAll('[data-view]').forEach(function(button){
+   const active=button.dataset.view===view;
+   button.classList.toggle('active',active);
+   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
+ });
+})();
+</script>
 </body></html>
