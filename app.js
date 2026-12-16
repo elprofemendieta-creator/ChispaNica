@@ -66,8 +66,8 @@ const PAGE_META={
  info:['Sobre Chispa Nica, ayuda y privacidad','Conoce Chispa Nica, consulta sus políticas, términos y canales de contacto.']
 };
 function navigate(view){
- $('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
- $('[data-view]').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ $$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+ $$('[data-view]').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  const meta=PAGE_META[view]||PAGE_META.inicio;document.title=meta[0];const description=document.querySelector('meta[name="description"]');if(description)description.content=meta[1];
  window.scrollTo({top:0,behavior:'smooth'});if(view==='perfil')renderProfile()
 }
