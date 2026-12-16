@@ -71,7 +71,7 @@ function navigate(view){
  const meta=PAGE_META[view]||PAGE_META.inicio;document.title=meta[0];const description=document.querySelector('meta[name="description"]');if(description)description.content=meta[1];
  window.scrollTo({top:0,behavior:'smooth'});if(view==='perfil')renderProfile()
 }
-document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go)navigate(go.dataset.go);const nav=e.target.closest('[data-view]');if(nav)navigate(nav.dataset.view)});
+document.addEventListener('click',e=>{const game=e.target.closest('[data-game]');if(game){e.preventDefault();startGame(game.dataset.game);return}const go=e.target.closest('[data-go]');if(go){e.preventDefault();navigate(go.dataset.go);return}const nav=e.target.closest('[data-view]');if(nav){e.preventDefault();navigate(nav.dataset.view)}});
 $('#theme-toggle').onclick=()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem('chispa-theme',dark?'dark':'light');$('#theme-toggle').textContent=dark?'☀️':'🌙';document.querySelector('meta[name="theme-color"]').content=dark?'#172c32':'#dff7ef'};
 if(localStorage.getItem('chispa-theme')==='dark'){$('body').classList.add('dark');$('#theme-toggle').textContent='☀️'}
 $('#year').textContent=new Date().getFullYear();
@@ -89,7 +89,7 @@ $('#auth-form').onsubmit=async e=>{e.preventDefault();if(!supabase)return toast(
 async function initAuth(){await supabaseReady;if(!supabase)return;let {data:{session}}=await supabase.auth.getSession();if(!session){const {data,error}=await supabase.auth.signInAnonymously();if(!error)session=data.session}if(session){state.profileId=session.user.id;const {data}=await supabase.from('profiles').select('nick,avatar,status').eq('id',session.user.id).maybeSingle();const {data:wallet}=await supabase.from('wallets').select('coins,diamonds').eq('user_id',session.user.id).maybeSingle();if(data){if(data.status==='suspended'){await supabase.auth.signOut();toast('Este perfil está suspendido');return}state.nick=data.nick||state.nick;state.avatar=data.avatar||state.avatar}if(wallet){state.coins=wallet.coins||0;state.diamonds=wallet.diamonds||0}saveLocal()}}
 initAuth().catch(console.warn);
 function startGame(type){const stage=$('#game-stage');stage.classList.remove('hidden');stage.scrollIntoView({behavior:'smooth',block:'start'});if(type==='trio')gameTrio(stage);if(type==='pairs')gamePairs(stage);if(type==='candy')gameCandy(stage);if(type==='trivia')gameTrivia(stage);if(type==='nica')gameNica(stage)}
-$('#view-juegos').onclick=e=>{const b=e.target.closest('[data-game]');if(b)startGame(b.dataset.game)};
+
 const ICONS=['🐸','🍓','🦊','🍉','🐼','🍋','🦄','🍇','🐙','🍍','🦋','🍒','🐢','🥝','🐝','🍑','🐧','🍪','🐯','🥑','🐳','🍊','🐨','🍬'];
 
 let gameDifficulty=localStorage.getItem('chispa-game-difficulty')||'normal';
