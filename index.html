@@ -1,586 +1,90 @@
- <!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ChispaNica – Aprende, juega y conecta</title>
-  
-  <!-- Metadatos PWA -->
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#f97316" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  
-  <!-- CSS -->
-  <link rel="stylesheet" href="styles.css" />
-  
-  <!-- Fuentes e íconos -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-  
-  <!-- Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dff7ef"><meta name="description" content="Chispa Nica: juega, aprende, descubre y compra.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<title>Chispa Nica | Juega · Aprende · Descubre</title>
 </head>
 <body>
-  <!-- ===== HEADER SUPERIOR ===== -->
-  <header class="app-header">
-    <div class="header-container">
-      <div class="header-left">
-        <div class="logo-simplified">
-          <i class="fas fa-bolt"></i>
-          <span>ChispaNica</span>
-        </div>
-      </div>
-      <div class="header-right">
-        <div class="wallet-info">
-          <div class="wallet-item">
-            <i class="fas fa-coins"></i>
-            <span id="userCoins">0</span>
-          </div>
-          <div class="wallet-item">
-            <i class="fas fa-gem"></i>
-            <span id="userDiamonds">0</span>
-          </div>
-        </div>
-        <div class="user-section">
-          <div class="user-profile" id="userProfile" style="display:none;">
-            <div class="user-avatar" id="userAvatar">U</div>
-            <div class="user-dropdown" id="userDropdown">
-              <button id="btnProfile"><i class="fas fa-user-edit"></i> Mi perfil</button>
-              <button id="btnLogout"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
-            </div>
-          </div>
-          <button class="btn-login" id="btnEntrar"><i class="fas fa-user"></i> Entrar</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ===== CONTENIDO PRINCIPAL ===== -->
-  <main class="app-main">
-    <!-- ===== PÁGINA INICIO ===== -->
-    <section class="page-section active" id="page-inicio">
-      <div class="hero-modern">
-        <div class="hero-badge">🔥 Nueva comunidad</div>
-        <h1>Aprende, <span>juega</span> y <span>conecta</span> en Nicaragua</h1>
-        <p>Domina nuevas habilidades, gana recompensas y forma parte de la comunidad que está transformando el país.</p>
-        <div class="hero-image">
-          <img src="logo.jpg" alt="ChispaNica" />
-        </div>
-        <i class="fas fa-gamepad"></i>
-          <i class="fas fa-rocket"></i> Comenzar a jugar
-        </a>
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <span class="stat-number" data-target="12580">0</span>
-            <span class="stat-label">Usuarios</span>
-          </div>
-          <div class="hero-stat">
-            <span class="stat-number" data-target="987654">0</span>
-            <span class="stat-label">Monedas</span>
-          </div>
-          <div class="hero-stat">
-            <span class="stat-number" data-target="3456">0</span>
-            <span class="stat-label">Premios</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Juegos destacados -->
-      <div class="featured-games">
-        <h2>🎮 Juegos Diarios</h2>
-        <div class="games-horizontal">
-          <a href="/juegos/ruleta.html" class="game-card-mini neon-glow" style="text-decoration:none; color:inherit; display:block;">
-            <div class="game-icon" style="background:#f59e0b;"><i class="fas fa-circle-notch"></i></div>
-            <h4>Ruleta</h4>
-            <span class="game-reward">+50 monedas</span>
-          </a>
-          <a href="/juegos/cofres.html" class="game-card-mini neon-glow" style="text-decoration:none; color:inherit; display:block;">
-            <div class="game-icon" style="background:#8b5cf6;"><i class="fas fa-box-open"></i></div>
-            <h4>Cofre</h4>
-            <span class="game-reward">+10-100</span>
-          </a>
-          <a href="/juegos/trivia.html" class="game-card-mini neon-glow" style="text-decoration:none; color:inherit; display:block;">
-            <div class="game-icon" style="background:#3b82f6;"><i class="fas fa-brain"></i></div>
-            <h4>Trivia</h4>
-            <span class="game-reward">+30 monedas</span>
-          </a>
-          <a href="/juegos/retos.html" class="game-card-mini neon-glow" style="text-decoration:none; color:inherit; display:block;">
-            <div class="game-icon" style="background:#ef4444;"><i class="fas fa-trophy"></i></div>
-            <h4>Retos</h4>
-            <span class="game-reward">+75 monedas</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Próximamente -->
-      <div class="coming-soon">
-        <h2>🚀 Próximamente</h2>
-        <div class="coming-grid">
-          <a href="construccion.html" class="coming-item neon-glow" style="text-decoration:none; color:inherit; display:block;"><i class="fas fa-store"></i><span>Tienda</span></a>
-          <a href="/cursos/acedemico.html" class="coming-item neon-glow" style="text-decoration:none; color:inherit; display:block;"><i class="fas fa-graduation-cap"></i><span>Academia</span></a>
-          <a href="construccion.html" class="coming-item neon-glow" style="text-decoration:none; color:inherit; display:block;"><i class="fas fa-shopping-bag"></i><span>Marketplace</span></a>
-          <a href="construccion.html" class="coming-item neon-glow" style="text-decoration:none; color:inherit; display:block;"><i class="fas fa-users"></i><span>Comunidad</span></a>
-          <a href="https://guiapinolera.netlify.app/" class="coming-item neon-glow" style="text-decoration:none; color:inherit; display:block;"><i class="fas fa-umbrella-beach"></i><span>Turismo</span></a>
-        </div>
-      </div>
-
-      <div class="local-touch">
-        <span>🇳🇮 Hecho con ❤️ en Nicaragua</span>
-        <span>🌋 Volcán Masaya  •  ☕ Café de Matagalpa</span>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA JUEGOS ===== -->
-    <section class="page-section" id="page-juegos">
-      <div class="section-header">
-        <h2><i class="fas fa-gamepad"></i> Juegos</h2>
-      </div>
-      <div class="games-grid-full">
-        <div class="game-card-full neon-glow">
-          <div class="game-card-header" style="background:linear-gradient(135deg,#f59e0b,#f97316);">
-            <i class="fas fa-circle-notch"></i><span>Ruleta Diaria</span>
-          </div>
-          <div class="game-card-body">
-            <p>Gira la ruleta y gana hasta 50 monedas</p>
-            <a href="/juegos/ruleta.html" class="btn-game-play" style="display:inline-block; text-decoration:none;">Participar</a>
-          </div>
-        </div>
-        <div class="game-card-full neon-glow">
-          <div class="game-card-header" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);">
-            <i class="fas fa-box-open"></i><span>Cofre Diario</span>
-          </div>
-          <div class="game-card-body">
-            <p>Abre el cofre y obtén 10-100 monedas</p>
-            <a href="/juegos/cofres.html" class="btn-game-play" style="display:inline-block; text-decoration:none;">Participar</a>
-          </div>
-        </div>
-        <div class="game-card-full neon-glow">
-          <div class="game-card-header" style="background:linear-gradient(135deg,#3b82f6,#2563eb);">
-            <i class="fas fa-brain"></i><span>Trivia</span>
-          </div>
-          <div class="game-card-body">
-            <p>Responde preguntas y gana 30 monedas</p>
-            <a href="/juegos/trivia.html" class="btn-game-play" style="display:inline-block; text-decoration:none;">Participar</a>
-          </div>
-        </div>
-        <div class="game-card-full neon-glow">
-          <div class="game-card-header" style="background:linear-gradient(135deg,#ef4444,#dc2626);">
-            <i class="fas fa-trophy"></i><span>Retos</span>
-          </div>
-          <div class="game-card-body">
-            <p>Completa retos y gana 75 monedas + diamante</p>
-            <a href="/juegos/retos.html" class="btn-game-play" style="display:inline-block; text-decoration:none;">Participar</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA CURSOS ===== -->
-    <section class="page-section" id="page-cursos">
-      <div class="section-header">
-        <h2><i class="fas fa-graduation-cap"></i> Cursos</h2>
-      </div>
-      <div class="courses-grid">
-        <a href="construccion.html" class="course-card neon-glow" style="text-decoration:none; color:inherit; display:block;">
-          <div class="course-icon"><i class="fas fa-code"></i></div>
-          <h3>Computadora 💻 </h3>
-          <p>Aprende desde cero</p>
-          <span class="course-status">Próximamente</span>
-        </a>
-        <a href="/cursos/academico.html" class="course-card neon-glow" style="text-decoration:none; color:inherit; display:block;">
-          <div class="course-icon"><i class="fas fa-chart-line"></i></div>
-          <h3>Académico 📚</h3>
-          <p>Domina herramientas</p>
-          <span class="course-status">Próximamente</span>
-        </a>
-        <a href="construccion.html" class="course-card neon-glow" style="text-decoration:none; color:inherit; display:block;">
-          <div class="course-icon"><i class="fas fa-paint-brush"></i></div>
-          <h3>Contabiliad 💰</h3>
-          <p>Crea experiencias</p>
-          <span class="course-status">Próximamente</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA TIENDA ===== -->
-    <section class="page-section" id="page-tienda">
-      <div class="section-header">
-        <h2><i class="fas fa-store"></i> Tienda</h2>
-      </div>
-      <div class="store-grid">
-        <div class="store-item neon-glow">
-          <div class="store-icon"><i class="fas fa-ticket-alt"></i></div>
-          <h4>Cupón C$10</h4>
-          <p>1,000 monedas</p>
-          <a href="construccion.html" class="btn-store" style="display:inline-block; text-decoration:none;">Canjear</a>
-        </div>
-        <div class="store-item neon-glow">
-          <div class="store-icon"><i class="fas fa-gem"></i></div>
-          <h4>Diamante Extra</h4>
-          <p>5 diamantes</p>
-          <a href="construccion.html" class="btn-store" style="display:inline-block; text-decoration:none;">Canjear</a>
-        </div>
-        <div class="store-item neon-glow">
-          <div class="store-icon"><i class="fas fa-percent"></i></div>
-          <h4>Descuento 20%</h4>
-          <p>500 monedas + 2 diamantes</p>
-          <a href="construccion.html" class="btn-store" style="display:inline-block; text-decoration:none;">Canjear</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA COMUNIDAD ===== -->
-    <section class="page-section" id="page-comunidad">
-      <div class="section-header">
-        <h2><i class="fas fa-users"></i> Comunidad</h2>
-      </div>
-      <div class="community-content">
-        <div class="community-card neon-glow">
-          <i class="fas fa-trophy" style="font-size:3rem;color:#fbbf24;"></i>
-          <h3>Ranking</h3>
-          <div class="ranking-list">
-            <div class="rank-item"><span class="rank-pos">1</span> Juan Pérez <span class="rank-score">12,450 pts</span></div>
-            <div class="rank-item"><span class="rank-pos">2</span> María Gómez <span class="rank-score">10,230 pts</span></div>
-            <div class="rank-item"><span class="rank-pos">3</span> Carlos Ruiz <span class="rank-score">9,870 pts</span></div>
-          </div>
-        </div>
-        <div class="community-card neon-glow">
-          <i class="fas fa-newspaper" style="font-size:3rem;color:#f97316;"></i>
-          <h3>Novedades</h3>
-          <div class="news-item">
-            <span class="news-date">15 Mar</span>
-            <p>¡Lanzamiento oficial!</p>
-          </div>
-          <div class="news-item">
-            <span class="news-date">10 Mar</span>
-            <p>Nueva trivia semanal</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA MÁS ===== -->
-    <section class="page-section" id="page-mas">
-      <div class="section-header">
-        <h2><i class="fas fa-ellipsis-h"></i> Más</h2>
-      </div>
-      <div class="more-grid">
-        <a href="construccion.html" class="more-item neon-glow" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; align-items:center; gap:0.3rem;">
-          <i class="fas fa-crown"></i> Recompensas
-        </a>
-        <a href="construccion.html" class="more-item neon-glow" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; align-items:center; gap:0.3rem;">
-          <i class="fas fa-fire"></i> Rachas
-        </a>
-        <a href="construccion.html" class="more-item neon-glow" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; align-items:center; gap:0.3rem;">
-          <i class="fas fa-level-up-alt"></i> Niveles
-        </a>
-        <div class="more-item neon-glow" data-page="page-acerca"><i class="fas fa-info-circle"></i> Acerca de</div>
-        <div class="more-item neon-glow" data-page="page-politica"><i class="fas fa-shield-alt"></i> Política</div>
-        <div class="more-item neon-glow" data-page="page-contacto"><i class="fas fa-envelope"></i> Contacto</div>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA PERFIL ===== -->
-    <section class="page-section" id="page-perfil">
-      <button class="btn-back" onclick="window.navigateTo('page-inicio')">
-        <i class="fas fa-arrow-left"></i> Volver
-      </button>
-      <div class="profile-container">
-        <div class="profile-header">
-          <div class="profile-avatar-large" id="profileAvatarLarge">
-            <span id="profileInitials">U</span>
-            <img id="profileAvatarImg" style="display:none;" alt="Avatar" />
-          </div>
-          <h2 id="profileName">Usuario</h2>
-          <p class="profile-level">Nivel <span id="profileLevel">1</span> • XP <span id="profileXp">0</span></p>
-          <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%;"></div></div>
-        </div>
-
-        <!-- Estadísticas -->
-        <div class="profile-stats">
-          <div class="stat-card"><i class="fas fa-fire" style="color:#f97316;"></i><span id="currentStreak">0</span><small>Racha actual</small></div>
-          <div class="stat-card"><i class="fas fa-trophy" style="color:#fbbf24;"></i><span id="bestStreak">0</span><small>Mejor racha</small></div>
-          <div class="stat-card"><i class="fas fa-coins" style="color:#fbbf24;"></i><span id="profileCoins">0</span><small>Monedas</small></div>
-          <div class="stat-card"><i class="fas fa-gem" style="color:#a78bfa;"></i><span id="profileDiamonds">0</span><small>Diamantes</small></div>
-        </div>
-
-        <!-- Editar perfil -->
-        <div class="profile-edit">
-          <h3>✏️ Editar perfil</h3>
-          <button class="btn-edit-profile" id="btnEditProfile">
-            <i class="fas fa-pen"></i> Editar mi perfil
-          </button>
-          <div id="profileMessage" style="margin-top:0.5rem; text-align:center; font-size:0.9rem;"></div>
-        </div>
-
-        <!-- Logros -->
-        <div class="achievements-section">
-          <h3>🏆 Logros</h3>
-          <div id="achievementsList" class="achievements-grid">
-            <!-- Se llena con JS -->
-          </div>
-        </div>
-
-        <!-- Eliminar cuenta -->
-        <div class="danger-zone">
-          <h3>⚠️ Zona de peligro</h3>
-          <button class="btn-danger" id="btnDeleteAccount"><i class="fas fa-trash"></i> Eliminar cuenta</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA ACERCA DE ===== -->
-    <section class="page-section" id="page-acerca">
-      <button class="btn-back" onclick="window.navigateTo('page-inicio')">
-        <i class="fas fa-arrow-left"></i> Volver
-      </button>
-      <div class="doc-content">
-        <h1>Acerca de ChispaNica</h1>
-        <p><strong>ChispaNica</strong> es una plataforma educativa y de entretenimiento diseñada para promover el aprendizaje, el ahorro, la cultura y el turismo de Nicaragua mediante juegos, cursos, recompensas y desafíos.</p>
-        <h2>🌟 Nuestra misión</h2>
-        <p>Ayudar a las personas a aprender, ahorrar y alcanzar sus metas de manera divertida.</p>
-        <h2>👁️ Nuestra visión</h2>
-        <p>Convertirnos en la plataforma digital de referencia para el desarrollo personal y turístico en Nicaragua.</p>
-        <h2>⚙️ Funciones</h2>
-        <ul>
-          <li>🎮 Juegos educativos</li>
-          <li>📚 Cursos interactivos</li>
-          <li>💰 Sistema de recompensas</li>
-          <li>👥 Comunidad de usuarios</li>
-          <li>🛒 Tienda digital</li>
-          <li>🎯 Metas de ahorro</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA POLÍTICA DE PRIVACIDAD ===== -->
-    <section class="page-section" id="page-politica">
-      <button class="btn-back" onclick="window.navigateTo('page-inicio')">
-        <i class="fas fa-arrow-left"></i> Volver
-      </button>
-      <div class="doc-content">
-        <h1>Política de Privacidad</h1>
-        <h2>📋 Información que recopilamos</h2>
-        <ul>
-          <li>Nombre</li>
-          <li>Correo electrónico</li>
-          <li>Fecha de registro</li>
-          <li>Progreso en cursos</li>
-          <li>Puntos y recompensas</li>
-        </ul>
-        <h2>🔍 Uso de la información</h2>
-        <p>Utilizamos los datos para:</p>
-        <ul>
-          <li>Gestionar cuentas</li>
-          <li>Guardar progreso</li>
-          <li>Mostrar recompensas</li>
-          <li>Mejorar la experiencia</li>
-        </ul>
-        <h2>🛡️ Protección</h2>
-        <p>Los datos son almacenados de forma segura mediante <strong>Supabase</strong>.</p>
-        <h2>⚖️ Derechos del usuario</h2>
-        <p>El usuario puede solicitar:</p>
-        <ul>
-          <li>Modificación de datos</li>
-          <li>Eliminación de cuenta</li>
-          <li>Descarga de información</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ===== PÁGINA CONTACTO ===== -->
-    <section class="page-section" id="page-contacto">
-      <button class="btn-back" onclick="window.navigateTo('page-inicio')">
-        <i class="fas fa-arrow-left"></i> Volver
-      </button>
-      <div class="doc-content">
-        <h1>Contacto</h1>
-        <div class="contact-card">
-          <p><i class="fas fa-envelope"></i> <strong>Correo:</strong> elprofemendieta@gmail.com</p>
-          <p><i class="fab fa-facebook"></i> <strong>Facebook:</strong> ChispaNica</p>
-          <p><i class="fab fa-whatsapp"></i> <strong>WhatsApp:</strong> +505 8817 0531</p>
-          <p><i class="far fa-clock"></i> <strong>Horario:</strong> Lunes a sábados, 12:00 PM - 5:00 PM</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ===== BOTTOM NAVIGATION BAR ===== -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-page="page-inicio">
-      <i class="fas fa-home"></i>
-      <span>Inicio</span>
-    </button>
-    <button class="nav-item" data-page="page-juegos">
-      <i class="fas fa-gamepad"></i>
-      <span>Juegos</span>
-    </button>
-    <button class="nav-item" data-page="page-cursos">
-      <i class="fas fa-graduation-cap"></i>
-      <span>Cursos</span>
-    </button>
-    <button class="nav-item" data-page="page-tienda">
-      <i class="fas fa-store"></i>
-      <span>Tienda</span>
-    </button>
-    <button class="nav-item" data-page="page-comunidad">
-      <i class="fas fa-users"></i>
-      <span>Comunidad</span>
-    </button>
-    <button class="nav-item" data-page="page-mas">
-      <i class="fas fa-ellipsis-h"></i>
-      <span>Más</span>
-    </button>
-  </nav>
-
-  <!-- ===== MODAL LOGIN / REGISTRO ===== -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-container">
-      <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
-      <div class="modal-content">
-        <div class="modal-header">
-          <div class="modal-logo">
-            <i class="fas fa-bolt"></i>
-            <span>ChispaNica</span>
-          </div>
-          <h2 id="modalTitle">Iniciar sesión</h2>
-          <p id="modalSubtext">Accede a tu cuenta</p>
-        </div>
-        <div id="authError" class="auth-error" style="display:none;"></div>
-        <form id="authForm">
-          <div class="form-group" id="nameGroup" style="display:none;">
-            <i class="fas fa-user icon-input"></i>
-            <input type="text" id="nameInput" placeholder=" " />
-            <label for="nameInput">Nombre completo</label>
-            <span class="focus-border"></span>
-          </div>
-          <div class="form-group">
-            <i class="fas fa-envelope icon-input"></i>
-            <input type="email" id="emailInput" placeholder=" " required />
-            <label for="emailInput">Correo electrónico</label>
-            <span class="focus-border"></span>
-          </div>
-          <div class="form-group">
-            <i class="fas fa-lock icon-input"></i>
-            <input type="password" id="passwordInput" placeholder=" " required />
-            <label for="passwordInput">Contraseña</label>
-            <span class="focus-border"></span>
-          </div>
-          <button type="submit" class="btn-submit" id="btnSubmit">
-            <span id="btnText">Entrar</span>
-            <i class="fas fa-arrow-right" id="btnIcon"></i>
-          </button>
-        </form>
-        <div class="modal-footer">
-          <p><a href="#" id="forgotPasswordLink">¿Olvidaste tu contraseña?</a></p>
-          <p id="toggleText">¿No tienes cuenta? <a href="#" id="toggleLink">Regístrate</a></p>
-        </div>
-        <div id="recoveryForm" style="display:none;">
-          <div class="form-group">
-            <i class="fas fa-envelope icon-input"></i>
-            <input type="email" id="recoveryEmail" placeholder=" " required />
-            <label for="recoveryEmail">Correo electrónico</label>
-            <span class="focus-border"></span>
-          </div>
-          <button type="button" class="btn-submit" id="btnRecover">
-            <i class="fas fa-paper-plane"></i> Enviar enlace
-          </button>
-          <div class="modal-footer">
-            <p><a href="#" id="backToLoginLink">← Volver a iniciar sesión</a></p>
-          </div>
-          <div id="recoveryMessage" style="margin-top:0.8rem; text-align:center; font-size:0.9rem;"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== MODAL EDITAR PERFIL ===== -->
-  <div id="editProfileModal" class="modal-overlay" style="display:none;">
-    <div class="modal-container modal-edit">
-      <button class="modal-close" id="closeModalBtn"><i class="fas fa-times"></i></button>
-      <div class="modal-content">
-        <div class="modal-header">
-          <div class="modal-logo">
-            <i class="fas fa-user-edit"></i>
-            <span>Editar perfil</span>
-          </div>
-        </div>
-
-        <!-- Foto de perfil -->
-        <div class="profile-pic-edit">
-          <img id="modalProfileImage" src="" alt="Foto de perfil" />
-          <div class="camera-icon" id="uploadPhotoIcon">
-            <i class="fas fa-camera"></i>
-          </div>
-        </div>
-        <input type="file" id="uploadPhoto" accept="image/*" style="display: none;" />
-
-        <!-- Nombre -->
-        <div class="form-group" style="margin-top:1rem;">
-          <i class="fas fa-user icon-input"></i>
-          <input type="text" id="editNameInput" placeholder=" " />
-          <label for="editNameInput">Nombre completo</label>
-          <span class="focus-border"></span>
-        </div>
-
-        <!-- Botones -->
-        <div style="display:flex; gap:0.8rem; margin-top:1.5rem;">
-          <button class="btn-submit" id="saveProfileBtn" style="flex:1;">
-            <i class="fas fa-save"></i> Guardar cambios
-          </button>
-          <button class="btn-submit" id="cancelEditBtn" style="flex:1; background:#475569;">
-            <i class="fas fa-times"></i> Cancelar
-          </button>
-        </div>
-
-        <div id="editProfileMessage" style="margin-top:1rem; text-align:center; font-size:0.9rem;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <h4>ChispaNica</h4>
-        <p>Juega, aprende y gana recompensas. La comunidad que premia tu constancia.</p>
-        <div class="social-links">
-          <a href="#"><i class="fab fa-facebook-f"></i></a>
-          <a href="#"><i class="fab fa-instagram"></i></a>
-          <a href="#"><i class="fab fa-twitter"></i></a>
-          <a href="#"><i class="fab fa-youtube"></i></a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h4>Enlaces</h4>
-        <ul>
-          <li><a href="#" onclick="window.navigateTo('page-acerca'); return false;">Acerca de</a></li>
-          <li><a href="#" onclick="window.navigateTo('page-politica'); return false;">Política de privacidad</a></li>
-          <li><a href="#" onclick="window.navigateTo('page-contacto'); return false;">Contacto</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Soporte</h4>
-        <ul>
-          <li><a href="#">Centro de ayuda</a></li>
-          <li><a href="#">Términos y condiciones</a></li>
-          <li><a href="#">Preguntas frecuentes</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 ChispaNica. Todos los derechos reservados.</p>
-      <p class="local-touch" style="border-top:none; margin-top:0.5rem; padding-top:0;">🇳🇮 Hecho con ❤️ en Nicaragua</p>
-    </div>
-  </footer>
-
-  <!-- ===== SCRIPTS ===== -->
-  <script src="script.js"></script>
-</body>
-</html>
+<header class="topbar">
+ <a class="brand" href="#inicio" aria-label="Chispa Nica"><span class="brand-bolt">⚡</span><span>Chispa<span class="brand-nica">Nica</span><small>JUEGA · APRENDE · DESCUBRE</small></span></a>
+ <nav class="desktop-nav" aria-label="Navegación principal">
+  <button data-view="inicio" class="nav-link active">Inicio</button><button data-view="juegos" class="nav-link">Juegos</button><button data-view="aprende" class="nav-link">Aprende</button><button data-view="tienda" class="nav-link">Tienda</button><button data-view="subastas" class="nav-link">Subastas</button>
+ </nav>
+ <div class="top-actions"><div class="wallet"><span>🪙 <b id="coin-count">0</b></span><span>💎 <b id="diamond-count">0</b></span></div><button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema" title="Modo oscuro">🌙</button><button id="profile-btn" class="profile-btn">👤 <span id="profile-name">Entrar</span></button></div>
+</header>
+<main id="app-main">
+<section class="view active" id="view-inicio">
+ <div class="hero">
+  <div class="hero-copy"><span class="eyebrow">🇳🇮 Hecho con chispa nica</span><h1>¡Entra, juega y <em>enciende tu curiosidad!</em></h1><p>Descubre juegos divertidos, aprende algo nuevo y consigue beneficios mientras exploras.</p><div class="hero-actions"><button class="btn btn-primary" data-go="juegos">🎮 ¡Vamos a jugar!</button><button class="btn btn-glass" data-go="aprende">🧠 Tengo curiosidad</button></div><div class="hero-proof"><span>✨ Sin registro para explorar</span><span>📱 Instalable en tu celular</span></div></div>
+  <div class="hero-art" aria-hidden="true"><div class="sunburst">✦</div><div class="float-card fc-one">🧩</div><div class="float-card fc-two">🍭</div><div class="mascot">⚡</div><div class="float-card fc-three">🎮</div><div class="art-caption">¡Tu próxima chispa te espera!</div></div>
+ </div>
+ <div class="welcome-row"><div><span class="section-kicker">TU RINCÓN FAVORITO</span><h2>¿Qué hacemos hoy?</h2></div><span class="pill">Nuevas sorpresas cada semana</span></div>
+ <div class="feature-grid">
+  <button class="feature-card feature-games" data-go="juegos"><span class="feature-emoji">🎮</span><span class="feature-label">Zona de juegos</span><strong>¡A divertirse!</strong><small>Retos de memoria, colores y rapidez</small><span class="feature-arrow">Explorar →</span></button>
+  <button class="feature-card feature-learn" data-go="aprende"><span class="feature-emoji">🔭</span><span class="feature-label">Aprende Curiosamente</span><strong>¡Wow, no lo sabía!</strong><small>Curiosidades que despiertan tu mente</small><span class="feature-arrow">Descubrir →</span></button>
+  <button class="feature-card feature-shop" data-go="tienda"><span class="feature-emoji">🛍️</span><span class="feature-label">Tienda Chispa</span><strong>Encuentra algo genial</strong><small>Productos y ofertas especiales</small><span class="feature-arrow">Ver tienda →</span></button>
+  <button class="feature-card feature-auction" data-go="subastas"><span class="feature-emoji">🔨</span><span class="feature-label">Subastas</span><strong>Tu oferta puede ganar</strong><small>Pujas gratuitas y reglas claras</small><span class="feature-arrow">Ver subastas →</span></button>
+ </div>
+ <div class="daily-banner"><div class="daily-icon">💡</div><div><span class="section-kicker">CHISPA DEL DÍA</span><h3 id="home-curiosity-title">¿Sabías que los pulpos tienen tres corazones?</h3><p id="home-curiosity-text">Dos bombean sangre hacia las branquias y uno al resto del cuerpo.</p></div><button class="btn btn-dark" data-go="aprende">Leer más</button></div>
+</section>
+<section class="view" id="view-juegos">
+ <div class="page-heading"><span class="section-kicker">DIVERSIÓN EN CADA TOQUE</span><h1>🎮 Zona de juegos</h1><p>Prueba tu memoria, encuentra tríos y combina colores. ¡Que comience el reto!</p></div>
+ <div class="games-catalog">
+  <article class="game-promo promo-trio"><div class="game-cover">🦄🍉🐸🍓🦋</div><span class="game-tag">OBSERVACIÓN</span><h2>Caza el Trío</h2><p>Encuentra tres imágenes iguales escondidas entre un montón de figuras.</p><button class="btn btn-white" data-game="trio">Jugar ahora <i class="fa-solid fa-arrow-right"></i></button></article>
+  <article class="game-promo promo-pairs"><div class="game-cover">🐼🦊🐸🐼🦊</div><span class="game-tag">MEMORIA</span><h2>Busca Pareja</h2><p>Voltea las tarjetas y encuentra todas las parejas antes de que se acabe el tiempo.</p><button class="btn btn-white" data-game="pairs">Jugar ahora <i class="fa-solid fa-arrow-right"></i></button></article>
+  <article class="game-promo promo-candy"><div class="game-cover candy-cover">🍬🍭🧁🍬🍭</div><span class="game-tag">COMBINA 3</span><h2>Chispa Candy</h2><p>Intercambia dulces, combina tres o más y supera tu puntuación.</p><button class="btn btn-white" data-game="candy">Jugar ahora <i class="fa-solid fa-arrow-right"></i></button></article>
+  <article class="game-promo promo-trivia"><div class="game-cover">🌎🚀🧠🔬</div><span class="game-tag">CONOCIMIENTO</span><h2>Trivia Relámpago</h2><p>Preguntas cortas para poner a prueba lo que sabes.</p><button class="btn btn-white" data-game="trivia">Jugar ahora <i class="fa-solid fa-arrow-right"></i></button></article>
+ </div>
+ <div id="game-stage" class="game-stage hidden" aria-live="polite"></div>
+</section>
+<section class="view" id="view-aprende">
+ <div class="page-heading"><span class="section-kicker">APRENDE CURIOSAMENTE</span><h1>🧠 ¡El mundo está lleno de sorpresas!</h1><p>Pequeños descubrimientos, grandes preguntas. Una curiosidad nueva cada día.</p></div>
+ <div class="curiosity-hero"><div class="curiosity-illustration">🔭🌌✨</div><div><span class="pill pill-light">CURIOSIDAD DESTACADA</span><h2 id="curiosity-title">¿Por qué brillan las estrellas?</h2><p id="curiosity-body">Las estrellas producen su propia luz y energía en su interior. Nuestro Sol es una estrella, ¡la más cercana a la Tierra!</p><div class="curiosity-meta"><span id="curiosity-category">🚀 Espacio</span><span>⏱️ 1 minuto</span></div></div></div>
+ <div class="section-line"><div><span class="section-kicker">DESCUBRE ALGO NUEVO</span><h2>Curiosidades para ti</h2></div><button class="btn btn-outline" id="refresh-curiosities">↻ Otra curiosidad</button></div>
+ <div class="curiosity-grid" id="curiosity-grid"></div>
+ <div class="moodle-callout"><div class="moodle-icon">📚</div><div><h3>¿Quieres aprender mucho más?</h3><p>Continúa tu aventura educativa en nuestra aula virtual.</p></div><a class="btn btn-primary" href="https://elprofemendieta.milaulas.com" target="_blank" rel="noopener">Ir a Moodle ↗</a></div>
+</section>
+<section class="view" id="view-tienda">
+ <div class="page-heading"><span class="section-kicker">TIENDA CHISPA</span><h1>🛍️ Cosas geniales, cerca de ti</h1><p>Explora productos. Para comprar, conversa directamente con Chispa Nica por WhatsApp.</p></div>
+ <div class="shop-tools"><input id="product-search" type="search" placeholder="Buscar productos..."><select id="product-category"><option value="">Todas las categorías</option><option>Tecnología</option><option>Hogar</option><option>Accesorios</option><option>Computación</option><option>Otros</option></select></div>
+ <div class="product-grid" id="product-grid"></div>
+ <p class="empty-note" id="products-empty">Pronto encontrarás aquí nuevos productos. ¡Vuelve a visitarnos!</p>
+</section>
+<section class="view" id="view-subastas">
+ <div class="page-heading"><span class="section-kicker">SUBASTAS CHISPA</span><h1>🔨 ¡Haz tu oferta!</h1><p>Las pujas son gratuitas. Antes de participar, revisa las condiciones y los plazos de pago.</p></div>
+ <div class="notice-card">📣 Para participar debes proporcionar un número de celular válido. Solo lo utilizaremos para contactarte sobre la subasta y gestionar tu participación, según nuestra política de privacidad.</div>
+ <div class="auction-grid" id="auction-grid"></div><p class="empty-note" id="auctions-empty">Todavía no hay subastas activas. ¡Pronto habrá novedades!</p>
+</section>
+<section class="view" id="view-perfil">
+ <div class="page-heading"><span class="section-kicker">TU ESPACIO</span><h1>👋 Mi perfil</h1><p>Personaliza tu apodo y protege tu progreso cuando quieras.</p></div>
+ <div class="profile-card"><div class="avatar-picker" id="avatar-picker"></div><label>Tu Nick<input id="nick-input" maxlength="22" placeholder="Ej. Chispero123"></label><button class="btn btn-primary" id="save-profile">Guardar perfil</button><div class="profile-protect"><h3>🔐 Protege tu progreso</h3><p>Vincula tu perfil con correo o Google para recuperarlo si cambias de dispositivo.</p><button class="btn btn-outline" id="link-email">Vincular correo</button><button class="btn btn-outline" id="link-google">Vincular Google</button></div></div>
+</section>
+<section class="view" id="view-info">
+ <div class="page-heading"><span class="section-kicker">CONOCE CHISPA NICA</span><h1>Información y ayuda</h1></div>
+ <div class="legal-grid">
+  <article class="legal-card"><h2>🇳🇮 Acerca de</h2><p>Chispa Nica es una iniciativa digital nicaragüense para jugar, aprender, descubrir productos y acceder a experiencias educativas y comerciales.</p><p><b>Juega. Aprende. Descubre.</b></p></article>
+  <article class="legal-card"><h2>🔒 Política de privacidad</h2><p>Solicitamos únicamente los datos necesarios para prestar cada función. Puedes explorar sin registrarte. Para subastas solicitamos un celular de contacto. No publiques información sensible en tu Nick o avatar.</p><p>Los datos se utilizarán para gestionar perfiles, progreso, pedidos, subastas y atención al usuario. Las solicitudes de acceso, rectificación o eliminación podrán dirigirse al contacto indicado en esta página.</p><p>Antes de operar públicamente, el titular deberá completar identidad, domicilio, correo de contacto, responsables de tratamiento, plazos de conservación, proveedores y procedimientos de derechos.</p></article>
+  <article class="legal-card"><h2>📜 Términos y condiciones</h2><p>El usuario debe utilizar la plataforma de forma lícita y respetuosa. No se permite manipular juegos, alterar saldos, crear pujas fraudulentas ni interferir con el servicio.</p><p>Las monedas y diamantes son puntos promocionales internos, no dinero en efectivo ni depósitos. Sus condiciones de obtención y canje se publicarán antes de activar recompensas.</p><p>Chispa Nica puede limitar cuentas ante incumplimientos, informando el motivo y habilitando un canal de revisión.</p></article>
+  <article class="legal-card"><h2>🛒 Compras, pagos y devoluciones</h2><p>Los pedidos se coordinan por WhatsApp. Precio, disponibilidad, entrega, forma de pago, garantía y condiciones de devolución deben confirmarse antes de cerrar la compra. No se considera confirmado un pedido hasta su aceptación expresa.</p></article>
+  <article class="legal-card"><h2>🔨 Reglas de subastas</h2><p>Las pujas son gratuitas. Cada subasta indicará producto, estado, precio inicial, incremento mínimo, cierre, moneda, forma de contacto y plazo de pago. El ganador será quien mantenga la oferta válida más alta al cierre. Si no confirma o paga en el plazo indicado, se aplicarán las consecuencias publicadas para esa subasta.</p><p>El número celular se solicita para contactar al participante. No se publicará junto a las pujas.</p></article>
+  <article class="legal-card"><h2>🎁 Monedas, cupones y descuentos</h2><p>Las recompensas están sujetas a disponibilidad, límites, vigencia y condiciones visibles antes del canje. No tienen valor de retiro en efectivo ni son transferibles salvo que se indique expresamente.</p></article>
+  <article class="legal-card"><h2>🤝 Normas de comunidad</h2><p>No se permite acoso, suplantación, spam, contenido ilegal ni intentos de vulnerar la plataforma. Las medidas podrán incluir advertencia, restricción o suspensión proporcional, con posibilidad de revisión.</p></article>
+  <article class="legal-card"><h2>❓ Preguntas frecuentes</h2><details><summary>¿Necesito registrarme?</summary><p>No. Puedes explorar y probar juegos. Para sincronizar tu progreso puedes proteger tu perfil.</p></details><details><summary>¿Cómo compro?</summary><p>Selecciona el producto y pulsa Comprar por WhatsApp para coordinar los detalles.</p></details><details><summary>¿Cómo recupero mis monedas?</summary><p>Vincula correo o Google antes de cambiar o perder tu dispositivo.</p></details><details><summary>¿Pujar cuesta?</summary><p>No. Las pujas de las subastas publicadas son gratuitas.</p></details></article>
+  <article class="legal-card"><h2>🆘 Centro de ayuda y contacto</h2><p>Escríbenos para consultas, soporte, privacidad o reclamaciones.</p><a id="contact-link" class="btn btn-primary" href="https://wa.me/" target="_blank" rel="noopener">Contactar por WhatsApp</a><p class="small-muted">El titular debe configurar aquí su número oficial antes de publicar.</p></article>
+ </div>
+</section>
+</main>
+<nav class="mobile-nav" aria-label="Navegación móvil"><button data-view="inicio" class="active"><i class="fa-solid fa-house"></i><span>Inicio</span></button><button data-view="juegos"><i class="fa-solid fa-gamepad"></i><span>Juegos</span></button><button data-view="aprende"><i class="fa-solid fa-lightbulb"></i><span>Aprende</span></button><button data-view="tienda"><i class="fa-solid fa-bag-shopping"></i><span>Tienda</span></button><button data-view="subastas"><i class="fa-solid fa-gavel"></i><span>Subastas</span></button></nav>
+<footer class="site-footer"><div class="footer-brand">⚡ Chispa Nica</div><p>Juega · Aprende · Descubre · 🇳🇮</p><div class="footer-links"><button data-go="info">Acerca de</button><button data-go="info">Privacidad</button><button data-go="info">Términos</button><button data-go="info">Ayuda y contacto</button><a href="admin.html">Administración</a></div><small>© <span id="year"></span> Chispa Nica. Todos los derechos reservados.</small></footer>
+<dialog id="auth-dialog" class="modal"><form method="dialog" class="modal-box" id="auth-form"><button class="modal-close" value="cancel" aria-label="Cerrar">×</button><span class="section-kicker">TU PERFIL CHISPA</span><h2 id="auth-title">Protege tu progreso</h2><p id="auth-description">Vincula tu perfil anónimo para recuperarlo en otro dispositivo.</p><label>Correo electrónico<input id="auth-email" type="email" autocomplete="email" required></label><label>Contraseña<input id="auth-password" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn btn-primary" id="auth-submit" type="submit">Crear cuenta / Vincular</button><button class="btn btn-google" id="google-auth" type="button">🌐 Continuar con Google</button><p class="small-muted" id="auth-message">Tu progreso se conserva en este dispositivo mientras no vincules una cuenta.</p></form></dialog>
+<dialog id="auction-dialog" class="modal"><form method="dialog" class="modal-box" id="bid-form"><button class="modal-close" value="cancel">×</button><span class="section-kicker">PUJA GRATUITA</span><h2 id="bid-title">Participar en subasta</h2><label>Tu número de celular<input id="bid-phone" type="tel" inputmode="tel" placeholder="+505 8888 8888" required></label><label>Tu oferta (C$)<input id="bid-amount" type="number" min="1" step="1" required></label><label class="checkline"><input id="bid-consent" type="checkbox" required> Acepto las reglas y autorizo el uso de mi número para contactarme sobre esta subasta.</label><button class="btn btn-primary" type="submit">Enviar puja</button><p class="small-muted">No pagas por pujar. El ganador deberá cumplir las condiciones de la subasta.</p></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>
