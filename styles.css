@@ -7,3 +7,5 @@
 .legal-content{padding-top:12px}
 .auth-choice{display:grid;gap:3px;padding:12px 14px;margin:12px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
 .auth-choice span{font-size:.9rem;color:var(--muted)}
+
+.wallet-explainer{margin:16px 0 0;color:var(--muted);font-size:.9rem;font-weight:700;max-width:620px}
