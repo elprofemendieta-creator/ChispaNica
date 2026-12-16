@@ -56,7 +56,21 @@ const supabaseReady=(async()=>{
 function saveLocal(){localStorage.setItem(localKey,JSON.stringify({coins:state.coins,diamonds:state.diamonds,nick:state.nick,avatar:state.avatar,profileId:state.profileId}));updateWallet()}
 function updateWallet(){$('#coin-count').textContent=state.coins;$('#diamond-count').textContent=state.diamonds;$('#profile-name').textContent=state.nick==='Visitante'?'Entrar':state.nick}
 async function award(n,reason,score=0,duration=0){if(supabase){const game=reason==='Caza el Trío'?'trio':reason==='Busca Pareja'?'pairs':reason==='Chispa Candy'?'candy':'trivia';const {data,error}=await supabase.rpc('claim_game_reward',{p_game_key:game,p_score:score,p_duration_seconds:duration});if(error){toast(error.message);return false}state.coins=data.balance;saveLocal();toast('+'+data.coins+' monedas · '+reason);return true}state.coins+=n;saveLocal();toast('+'+n+' monedas · '+reason+' (modo local)');return true}
-function navigate(view){$$('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));window.scrollTo({top:0,behavior:'smooth'});if(view==='perfil')renderProfile()}
+const PAGE_META={
+ inicio:['Chispa Nica | Juega · Aprende · Descubre','Juegos mentales, trivia nicaragüense, curiosidades y aprendizaje para disfrutar en familia.'],
+ juegos:['Juegos mentales y trivia | Chispa Nica','Juega Caza el Trío, Busca Pareja, Chispa Candy y Trivia Relámpago. Retos para entrenar tu mente.'],
+ aprende:['Curiosidades y aprendizaje | Chispa Nica','Descubre curiosidades de ciencia, geografía, naturaleza y cultura nicaragüense.'],
+ tienda:['Tienda Chispa | Chispa Nica','Descubre productos disponibles en Chispa Nica y consulta cómo comprarlos.'],
+ subastas:['Subastas | Chispa Nica','Conoce las subastas abiertas y participa según sus reglas.'],
+ perfil:['Mi perfil | Chispa Nica','Administra tu perfil y protege tu progreso en Chispa Nica.'],
+ info:['Sobre Chispa Nica, ayuda y privacidad','Conoce Chispa Nica, consulta sus políticas, términos y canales de contacto.']
+};
+function navigate(view){
+ $('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
+ $('[data-view]').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const meta=PAGE_META[view]||PAGE_META.inicio;document.title=meta[0];const description=document.querySelector('meta[name="description"]');if(description)description.content=meta[1];
+ window.scrollTo({top:0,behavior:'smooth'});if(view==='perfil')renderProfile()
+}
 document.addEventListener('click',e=>{const go=e.target.closest('[data-go]');if(go)navigate(go.dataset.go);const nav=e.target.closest('[data-view]');if(nav)navigate(nav.dataset.view)});
 $('#theme-toggle').onclick=()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem('chispa-theme',dark?'dark':'light');$('#theme-toggle').textContent=dark?'☀️':'🌙';document.querySelector('meta[name="theme-color"]').content=dark?'#172c32':'#dff7ef'};
 if(localStorage.getItem('chispa-theme')==='dark'){$('body').classList.add('dark');$('#theme-toggle').textContent='☀️'}
