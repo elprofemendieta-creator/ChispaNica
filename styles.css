@@ -24,3 +24,4 @@ body.dark .game-toolbar select{background:#182436;color:#fff;border-color:#41566
 @media(max-width:650px){.board.trio-board{grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}.board.memory-board{grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px}.tile{font-size:clamp(1.25rem,6vw,2rem)}.game-toolbar{justify-content:space-between}}
 
 .promo-nica{background:linear-gradient(125deg,#168b78,#2f9bc0)}.tile.hint{animation:tile-hint .45s ease-in-out 3;outline:3px solid #ffca4a}@keyframes tile-hint{50%{transform:scale(1.12);filter:brightness(1.3)}}.tile.pop{animation:tile-pop .22s ease}@keyframes tile-pop{50%{transform:scale(1.12)}}
+.progress-track{height:12px;max-width:490px;margin:12px auto;border-radius:20px;background:#e7eee9;overflow:hidden}.progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#25b98f,#ffca4a);transition:width .18s ease}
