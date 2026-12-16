@@ -71,7 +71,7 @@ function navigate(view){
  const meta=PAGE_META[view]||PAGE_META.inicio;document.title=meta[0];const description=document.querySelector('meta[name="description"]');if(description)description.content=meta[1];
  window.scrollTo({top:0,behavior:'smooth'});if(view==='perfil')renderProfile()
 }
-document.addEventListener('click',e=>{const game=e.target.closest('[data-game]');if(game){e.preventDefault();startGame(game.dataset.game);return}const go=e.target.closest('[data-go]');if(go){e.preventDefault();navigate(go.dataset.go);return}const nav=e.target.closest('[data-view]');if(nav){e.preventDefault();navigate(nav.dataset.view)}});
+function bindNavigation(){document.querySelectorAll('[data-view]').forEach(el=>{el.onclick=e=>{e.preventDefault();navigate(el.dataset.view)}});document.querySelectorAll('[data-go]').forEach(el=>{el.onclick=e=>{e.preventDefault();navigate(el.dataset.go)}});document.querySelectorAll('[data-game]').forEach(el=>{el.onclick=e=>{e.preventDefault();startGame(el.dataset.game)}})}bindNavigation();
 $('#theme-toggle').onclick=()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem('chispa-theme',dark?'dark':'light');$('#theme-toggle').textContent=dark?'☀️':'🌙';document.querySelector('meta[name="theme-color"]').content=dark?'#172c32':'#dff7ef'};
 if(localStorage.getItem('chispa-theme')==='dark'){$('body').classList.add('dark');$('#theme-toggle').textContent='☀️'}
 $('#year').textContent=new Date().getFullYear();
