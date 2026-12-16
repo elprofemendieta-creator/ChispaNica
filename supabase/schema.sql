@@ -1,142 +1,240 @@
--- Chispa Nica | Ejecutar en Supabase SQL Editor
+-- Chispa Nica · Esquema principal (idempotente)
+-- Ejecutar en un proyecto Supabase nuevo o existente. No elimina datos.
 create extension if not exists pgcrypto;
-create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false)$$;
-create table if not exists public.profiles(id uuid primary key references auth.users(id) on delete cascade,nick text not null default 'Chispero',avatar text not null default '⚡',status text not null default 'active' check(status in('active','suspended')),created_at timestamptz not null default now());
-create table if not exists public.wallets(user_id uuid primary key references auth.users(id) on delete cascade,coins integer not null default 0 check(coins>=0),diamonds integer not null default 0 check(diamonds>=0));
-create table if not exists public.coin_transactions(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,amount integer not null,reason text not null,created_at timestamptz not null default now());
-create table if not exists public.game_claims(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,game_key text not null,claim_date date not null default current_date,coins integer not null,unique(user_id,game_key,claim_date));
-create table if not exists public.products(id uuid primary key default gen_random_uuid(),name text not null,category text not null,description text,price numeric(12,2) not null check(price>=0),stock integer not null default 0,image_url text,video_url text,active boolean not null default true,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
-create table if not exists public.auctions(id uuid primary key default gen_random_uuid(),title text not null,description text,starting_price numeric(12,2) not null,current_bid numeric(12,2) not null,min_increment numeric(12,2) not null default 1,ends_at timestamptz not null,status text not null default 'active' check(status in('draft','active','closed','cancelled')),created_at timestamptz not null default now());
-create table if not exists public.bids(id uuid primary key default gen_random_uuid(),auction_id uuid not null references public.auctions(id),user_id uuid not null references auth.users(id),phone text not null,amount numeric(12,2) not null,phone_consent boolean not null,created_at timestamptz not null default now());
-alter table public.auctions add column if not exists winner_user_id uuid references auth.users(id);
-create or replace function public.admin_close_auction(p_auction_id uuid) returns jsonb language plpgsql security definer set search_path=public as $declare a public.auctions%rowtype;w public.bids%rowtype;begin if not public.is_admin() then raise exception 'No autorizado';end if;select * into a from public.auctions where id=p_auction_id for update;if not found then raise exception 'Subasta no encontrada';end if;select * into w from public.bids where auction_id=p_auction_id order by amount desc,created_at asc limit 1;if w.id is null then update public.auctions set status='closed',winner_user_id=null where id=p_auction_id;insert into public.admin_notifications(title,body,kind) values('Subasta cerrada: '||a.title,'No hubo pujas.','auction');return jsonb_build_object('winner',null);end if;update public.auctions set status='closed',winner_user_id=w.user_id where id=p_auction_id;insert into public.admin_notifications(title,body,kind) values('Ganador de subasta: '||a.title,'Oferta C(id uuid primary key default gen_random_uuid(),auction_id uuid not null references public.auctions(id),user_id uuid not null references auth.users(id),phone text not null,amount numeric(12,2) not null,phone_consent boolean not null,created_at timestamptz not null default now());
-create table if not exists public.curiosities(id uuid primary key default gen_random_uuid(),title text not null,body text not null,category text not null,emoji text default '💡',source_url text,status text not null default 'draft' check(status in('draft','published')),published_at timestamptz,created_at timestamptz not null default now());
-create table if not exists public.admin_notifications(id uuid primary key default gen_random_uuid(),title text not null,body text not null,kind text not null,created_at timestamptz not null default now());
-create or replace function public.new_chispa_user() returns trigger language plpgsql security definer set search_path=public as $begin insert into public.profiles(id,nick) values(new.id,coalesce(new.raw_user_meta_data->>'nick','Chispero')) on conflict do nothing;insert into public.wallets(user_id) values(new.id) on conflict do nothing;return new;end$;
-drop trigger if exists chispa_user_created on auth.users;create trigger chispa_user_created after insert on auth.users for each row execute procedure public.new_chispa_user();
-alter table public.profiles enable row level security;alter table public.wallets enable row level security;alter table public.coin_transactions enable row level security;alter table public.game_claims enable row level security;alter table public.products enable row level security;alter table public.auctions enable row level security;alter table public.bids enable row level security;alter table public.curiosities enable row level security;alter table public.admin_notifications enable row level security;
-create policy "profile owner or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
-drop policy if exists "profile owner or admin update" on public.profiles;
-create policy "profile owner or admin update" on public.profiles for update using(id=auth.uid() or public.is_admin()) with check(id=auth.uid() or public.is_admin());
-revoke update on public.profiles from authenticated;
+
+create table if not exists public.profiles(
+ id uuid primary key references auth.users(id) on delete cascade,
+ nick text not null default 'Chispero',
+ avatar text not null default '⚡',
+ status text not null default 'active' check(status in('active','suspended')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+alter table public.profiles add column if not exists nick text not null default 'Chispero';
+alter table public.profiles add column if not exists avatar text not null default '⚡';
+alter table public.profiles add column if not exists status text not null default 'active';
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+
+create table if not exists public.wallets(
+ id bigint generated by default as identity primary key,
+ user_id uuid not null unique references auth.users(id) on delete cascade,
+ coins integer not null default 0 check(coins>=0),
+ diamonds integer not null default 0 check(diamonds>=0),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+alter table public.wallets add column if not exists coins integer not null default 0;
+alter table public.wallets add column if not exists diamonds integer not null default 0;
+alter table public.wallets add column if not exists updated_at timestamptz not null default now();
+create unique index if not exists wallets_user_id_uidx on public.wallets(user_id);
+
+create table if not exists public.coin_transactions(
+ id bigint generated by default as identity primary key,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ amount integer not null,
+ type text,
+ description text,
+ reason text not null default 'Movimiento',
+ created_at timestamptz not null default now()
+);
+alter table public.coin_transactions add column if not exists reason text default 'Movimiento';
+
+create table if not exists public.game_claims(
+ id uuid primary key default gen_random_uuid(),
+ user_id uuid not null references auth.users(id) on delete cascade,
+ game_key text not null check(game_key in('trio','pairs','candy','trivia')),
+ claim_date date not null default (timezone('utc',now()))::date,
+ coins integer not null check(coins>0),
+ created_at timestamptz not null default now(),
+ unique(user_id,game_key,claim_date)
+);
+create table if not exists public.products(
+ id uuid primary key default gen_random_uuid(), name text not null,
+ category text not null default 'Otros', description text,
+ price numeric(12,2) not null check(price>=0),
+ stock integer not null default 0 check(stock>=0),
+ image_url text, video_url text, active boolean not null default true,
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create table if not exists public.auctions(
+ id uuid primary key default gen_random_uuid(), title text not null, description text,
+ starting_price numeric(12,2) not null check(starting_price>0),
+ current_bid numeric(12,2) not null check(current_bid>0),
+ min_increment numeric(12,2) not null default 1 check(min_increment>0),
+ ends_at timestamptz not null,
+ status text not null default 'active' check(status in('draft','active','closed','cancelled')),
+ winner_user_id uuid references auth.users(id), created_at timestamptz not null default now()
+);
+create table if not exists public.bids(
+ id uuid primary key default gen_random_uuid(),
+ auction_id uuid not null references public.auctions(id) on delete cascade,
+ user_id uuid not null references auth.users(id) on delete cascade,
+ phone text not null, amount numeric(12,2) not null check(amount>0),
+ phone_consent boolean not null default false check(phone_consent),
+ created_at timestamptz not null default now()
+);
+create index if not exists bids_auction_amount_idx on public.bids(auction_id,amount desc,created_at asc);
+
+create table if not exists public.curiosities(
+ id uuid primary key default gen_random_uuid(), title text not null, body text not null,
+ category text not null default 'General', emoji text not null default '💡',
+ source_url text, status text not null default 'draft' check(status in('draft','published')),
+ published_at timestamptz, created_at timestamptz not null default now()
+);
+create table if not exists public.admin_notifications(
+ id uuid primary key default gen_random_uuid(), title text not null, body text not null,
+ kind text not null default 'general', created_at timestamptz not null default now()
+);
+
+create or replace function public.is_admin()
+returns boolean language sql stable set search_path=pg_catalog
+as $$ select coalesce((auth.jwt()->'app_metadata'->>'role')='admin',false) $$;
+grant execute on function public.is_admin() to anon,authenticated;
+
+create or replace function public.handle_new_chispa_user()
+returns trigger language plpgsql security definer set search_path=pg_catalog,public
+as $$
+begin
+ insert into public.profiles(id,nick,avatar,status)
+ values(new.id,coalesce(new.raw_user_meta_data->>'nick','Chispero'),'⚡','active')
+ on conflict(id) do nothing;
+ insert into public.wallets(user_id,coins,diamonds) values(new.id,0,0)
+ on conflict(user_id) do nothing;
+ return new;
+end $$;
+revoke all on function public.handle_new_chispa_user() from public,anon,authenticated;
+drop trigger if exists chispa_user_created on auth.users;
+create trigger chispa_user_created after insert on auth.users
+for each row execute function public.handle_new_chispa_user();
+
+-- Replace old policies on tables managed by this application.
+do $$
+declare p record;
+begin
+ for p in select schemaname,tablename,policyname from pg_policies
+ where schemaname='public' and tablename in
+ ('profiles','wallets','coin_transactions','game_claims','products','auctions','bids','curiosities','admin_notifications')
+ loop execute format('drop policy if exists %I on %I.%I',p.policyname,p.schemaname,p.tablename); end loop;
+end $$;
+
+alter table public.profiles enable row level security;
+alter table public.wallets enable row level security;
+alter table public.coin_transactions enable row level security;
+alter table public.game_claims enable row level security;
+alter table public.products enable row level security;
+alter table public.auctions enable row level security;
+alter table public.bids enable row level security;
+alter table public.curiosities enable row level security;
+alter table public.admin_notifications enable row level security;
+
+create policy profiles_select_own_or_admin on public.profiles for select to authenticated using(id=(select auth.uid()) or public.is_admin());
+create policy profiles_update_own_or_admin on public.profiles for update to authenticated using(id=(select auth.uid()) or public.is_admin()) with check(id=(select auth.uid()) or public.is_admin());
+revoke update on public.profiles from anon,authenticated;
 grant update(nick,avatar) on public.profiles to authenticated;
-create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text) returns void language plpgsql security definer set search_path=public as $begin if not public.is_admin() then raise exception 'No autorizado';end if;if p_status not in ('active','suspended') then raise exception 'Estado inválido';end if;update public.profiles set status=p_status where id=p_user_id;end$;
-grant execute on function public.admin_set_profile_status(uuid,text) to authenticated;
-create policy "wallet owner/admin read" on public.wallets for select using(user_id=auth.uid() or public.is_admin());
-create policy "transactions owner/admin read" on public.coin_transactions for select using(user_id=auth.uid() or public.is_admin());
-create policy "products public/admin read" on public.products for select using(active or public.is_admin());
-create policy "products admin write" on public.products for all using(public.is_admin()) with check(public.is_admin());
-create policy "auctions public/admin read" on public.auctions for select using(status='active' or public.is_admin());
-create policy "auctions admin write" on public.auctions for all using(public.is_admin()) with check(public.is_admin());
-create policy "bids admin only" on public.bids for select using(public.is_admin());
-create policy "curiosities public/admin read" on public.curiosities for select using(status='published' or public.is_admin());
-create policy "curiosities admin write" on public.curiosities for all using(public.is_admin()) with check(public.is_admin());
-create policy "notifications admin only" on public.admin_notifications for all using(public.is_admin()) with check(public.is_admin());
-create or replace function public.claim_game_reward(p_game_key text) returns jsonb language plpgsql security definer set search_path=public as $declare uid uuid:=auth.uid();r integer;b integer;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;r:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;if r=0 then raise exception 'Juego no válido';end if;insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,r);update public.wallets set coins=coins+r where user_id=uid returning coins into b;insert into public.coin_transactions(user_id,amount,reason) values(uid,r,'Juego: '||p_game_key);return jsonb_build_object('coins',r,'balance',b);exception when unique_violation then raise exception 'Recompensa diaria ya reclamada';end$;
+
+create policy wallets_select_own_or_admin on public.wallets for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+revoke insert,update,delete on public.wallets from anon,authenticated;
+create policy coin_transactions_select_own_or_admin on public.coin_transactions for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+revoke insert,update,delete on public.coin_transactions from anon,authenticated;
+create policy game_claims_select_own_or_admin on public.game_claims for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
+revoke insert,update,delete on public.game_claims from anon,authenticated;
+
+create policy products_public_read_active on public.products for select to anon,authenticated using(active or public.is_admin());
+create policy products_admin_insert on public.products for insert to authenticated with check(public.is_admin());
+create policy products_admin_update on public.products for update to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy products_admin_delete on public.products for delete to authenticated using(public.is_admin());
+create policy auctions_public_read_active on public.auctions for select to anon,authenticated using(status='active' or public.is_admin());
+create policy auctions_admin_insert on public.auctions for insert to authenticated with check(public.is_admin());
+create policy auctions_admin_update on public.auctions for update to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy auctions_admin_delete on public.auctions for delete to authenticated using(public.is_admin());
+create policy bids_admin_read on public.bids for select to authenticated using(public.is_admin());
+revoke insert,update,delete on public.bids from anon,authenticated;
+create policy curiosities_public_read_published on public.curiosities for select to anon,authenticated using(status='published' or public.is_admin());
+create policy curiosities_admin_insert on public.curiosities for insert to authenticated with check(public.is_admin());
+create policy curiosities_admin_update on public.curiosities for update to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy curiosities_admin_delete on public.curiosities for delete to authenticated using(public.is_admin());
+create policy admin_notifications_admin_only on public.admin_notifications for all to authenticated using(public.is_admin()) with check(public.is_admin());
+
+create or replace function public.claim_game_reward(p_game_key text)
+returns jsonb language plpgsql security definer set search_path=pg_catalog,public
+as $$
+declare uid uuid:=auth.uid(); reward integer; new_balance integer; profile_status text;
+begin
+ if uid is null then raise exception 'Debes iniciar sesión'; end if;
+ select status into profile_status from public.profiles where id=uid;
+ if profile_status is distinct from 'active' then raise exception 'Perfil suspendido o no disponible'; end if;
+ reward:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;
+ if reward=0 then raise exception 'Juego no válido'; end if;
+ insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,reward);
+ update public.wallets set coins=coins+reward,updated_at=now() where user_id=uid returning coins into new_balance;
+ if new_balance is null then raise exception 'Billetera no disponible'; end if;
+ insert into public.coin_transactions(user_id,amount,reason,type,description)
+ values(uid,reward,'Juego: '||p_game_key,'game','Recompensa de juego');
+ return jsonb_build_object('coins',reward,'balance',new_balance);
+exception when unique_violation then raise exception 'Ya reclamaste la recompensa de este juego por hoy';
+end $$;
+revoke all on function public.claim_game_reward(text) from public,anon;
 grant execute on function public.claim_game_reward(text) to authenticated;
-create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean) returns jsonb language plpgsql security definer set search_path=public as $declare uid uuid:=auth.uid();a public.auctions%rowtype;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;if not p_phone_consent or p_phone !~ '^\+?[0-9 -]{8,18}
-create table if not exists public.curiosities(id uuid primary key default gen_random_uuid(),title text not null,body text not null,category text not null,emoji text default '💡',source_url text,status text not null default 'draft' check(status in('draft','published')),published_at timestamptz,created_at timestamptz not null default now());
-create table if not exists public.admin_notifications(id uuid primary key default gen_random_uuid(),title text not null,body text not null,kind text not null,created_at timestamptz not null default now());
-create or replace function public.new_chispa_user() returns trigger language plpgsql security definer set search_path=public as $$begin insert into public.profiles(id,nick) values(new.id,coalesce(new.raw_user_meta_data->>'nick','Chispero')) on conflict do nothing;insert into public.wallets(user_id) values(new.id) on conflict do nothing;return new;end$$;
-drop trigger if exists chispa_user_created on auth.users;create trigger chispa_user_created after insert on auth.users for each row execute procedure public.new_chispa_user();
-alter table public.profiles enable row level security;alter table public.wallets enable row level security;alter table public.coin_transactions enable row level security;alter table public.game_claims enable row level security;alter table public.products enable row level security;alter table public.auctions enable row level security;alter table public.bids enable row level security;alter table public.curiosities enable row level security;alter table public.admin_notifications enable row level security;
-create policy "profile owner or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
-drop policy if exists "profile owner or admin update" on public.profiles;
-create policy "profile owner or admin update" on public.profiles for update using(id=auth.uid() or public.is_admin()) with check(id=auth.uid() or public.is_admin());
-revoke update on public.profiles from authenticated;
-grant update(nick,avatar) on public.profiles to authenticated;
-create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text) returns void language plpgsql security definer set search_path=public as $begin if not public.is_admin() then raise exception 'No autorizado';end if;if p_status not in ('active','suspended') then raise exception 'Estado inválido';end if;update public.profiles set status=p_status where id=p_user_id;end$;
-grant execute on function public.admin_set_profile_status(uuid,text) to authenticated;
-create policy "wallet owner/admin read" on public.wallets for select using(user_id=auth.uid() or public.is_admin());
-create policy "transactions owner/admin read" on public.coin_transactions for select using(user_id=auth.uid() or public.is_admin());
-create policy "products public/admin read" on public.products for select using(active or public.is_admin());
-create policy "products admin write" on public.products for all using(public.is_admin()) with check(public.is_admin());
-create policy "auctions public/admin read" on public.auctions for select using(status='active' or public.is_admin());
-create policy "auctions admin write" on public.auctions for all using(public.is_admin()) with check(public.is_admin());
-create policy "bids admin only" on public.bids for select using(public.is_admin());
-create policy "curiosities public/admin read" on public.curiosities for select using(status='published' or public.is_admin());
-create policy "curiosities admin write" on public.curiosities for all using(public.is_admin()) with check(public.is_admin());
-create policy "notifications admin only" on public.admin_notifications for all using(public.is_admin()) with check(public.is_admin());
-create or replace function public.claim_game_reward(p_game_key text) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();r integer;b integer;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;r:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;if r=0 then raise exception 'Juego no válido';end if;insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,r);update public.wallets set coins=coins+r where user_id=uid returning coins into b;insert into public.coin_transactions(user_id,amount,reason) values(uid,r,'Juego: '||p_game_key);return jsonb_build_object('coins',r,'balance',b);exception when unique_violation then raise exception 'Recompensa diaria ya reclamada';end$$;
-grant execute on function public.claim_game_reward(text) to authenticated;
-create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();a public.auctions%rowtype;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;if not p_phone_consent or p_phone !~ '^\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido';end if;select * into a from public.auctions where id=p_auction_id for update;if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada';end if;if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior a la mínima';end if;insert into public.bids(auction_id,user_id,phone,amount,phone_consent) values(a.id,uid,p_phone,p_amount,true);update public.auctions set current_bid=p_amount where id=a.id;insert into public.admin_notifications(title,body,kind) values('Nueva puja: '||a.title,'Oferta C$'||p_amount||' · usuario '||uid,'bid');return jsonb_build_object('success',true,'current_bid',p_amount);end$$;
+
+create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean)
+returns jsonb language plpgsql security definer set search_path=pg_catalog,public
+as $$
+declare uid uuid:=auth.uid(); a public.auctions%rowtype; profile_status text;
+begin
+ if uid is null then raise exception 'Inicia sesión para pujar'; end if;
+ select status into profile_status from public.profiles where id=uid;
+ if profile_status is distinct from 'active' then raise exception 'Perfil suspendido o no disponible'; end if;
+ if not coalesce(p_phone_consent,false) or p_phone !~ '^\\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido'; end if;
+ select * into a from public.auctions where id=p_auction_id for update;
+ if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada'; end if;
+ if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior al mínimo'; end if;
+ insert into public.bids(auction_id,user_id,phone,amount,phone_consent) values(a.id,uid,p_phone,p_amount,true);
+ update public.auctions set current_bid=p_amount where id=a.id;
+ insert into public.admin_notifications(title,body,kind) values('Nueva puja: '||a.title,'Oferta C$'||p_amount||' · usuario '||uid,'bid');
+ return jsonb_build_object('success',true,'current_bid',p_amount);
+end $$;
+revoke all on function public.place_bid(uuid,numeric,text,boolean) from public,anon;
 grant execute on function public.place_bid(uuid,numeric,text,boolean) to authenticated;
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-media','product-media',true,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']) on conflict(id) do nothing;
-create policy "public product media read" on storage.objects for select using(bucket_id='product-media');
-create policy "admin product media insert" on storage.objects for insert with check(bucket_id='product-media' and public.is_admin());
-create policy "admin product media update" on storage.objects for update using(bucket_id='product-media' and public.is_admin());
-create policy "admin product media delete" on storage.objects for delete using(bucket_id='product-media' and public.is_admin());
--- Asigna app_metadata.role=admin al usuario propietario desde el panel seguro de Supabase, nunca desde el navegador. then raise exception 'Número o consentimiento inválido';end if;select * into a from public.auctions where id=p_auction_id for update;if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada';end if;if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior a la mínima';end if;insert into public.bids(auction_id,user_id,phone,amount,phone_consent) values(a.id,uid,p_phone,p_amount,true);update public.auctions set current_bid=p_amount where id=a.id;insert into public.admin_notifications(title,body,kind) values('Nueva puja: '||a.title,'Oferta C
-create table if not exists public.curiosities(id uuid primary key default gen_random_uuid(),title text not null,body text not null,category text not null,emoji text default '💡',source_url text,status text not null default 'draft' check(status in('draft','published')),published_at timestamptz,created_at timestamptz not null default now());
-create table if not exists public.admin_notifications(id uuid primary key default gen_random_uuid(),title text not null,body text not null,kind text not null,created_at timestamptz not null default now());
-create or replace function public.new_chispa_user() returns trigger language plpgsql security definer set search_path=public as $$begin insert into public.profiles(id,nick) values(new.id,coalesce(new.raw_user_meta_data->>'nick','Chispero')) on conflict do nothing;insert into public.wallets(user_id) values(new.id) on conflict do nothing;return new;end$$;
-drop trigger if exists chispa_user_created on auth.users;create trigger chispa_user_created after insert on auth.users for each row execute procedure public.new_chispa_user();
-alter table public.profiles enable row level security;alter table public.wallets enable row level security;alter table public.coin_transactions enable row level security;alter table public.game_claims enable row level security;alter table public.products enable row level security;alter table public.auctions enable row level security;alter table public.bids enable row level security;alter table public.curiosities enable row level security;alter table public.admin_notifications enable row level security;
-create policy "profile owner or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
-drop policy if exists "profile owner or admin update" on public.profiles;
-create policy "profile owner or admin update" on public.profiles for update using(id=auth.uid() or public.is_admin()) with check(id=auth.uid() or public.is_admin());
-revoke update on public.profiles from authenticated;
-grant update(nick,avatar) on public.profiles to authenticated;
-create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text) returns void language plpgsql security definer set search_path=public as $begin if not public.is_admin() then raise exception 'No autorizado';end if;if p_status not in ('active','suspended') then raise exception 'Estado inválido';end if;update public.profiles set status=p_status where id=p_user_id;end$;
-grant execute on function public.admin_set_profile_status(uuid,text) to authenticated;
-create policy "wallet owner/admin read" on public.wallets for select using(user_id=auth.uid() or public.is_admin());
-create policy "transactions owner/admin read" on public.coin_transactions for select using(user_id=auth.uid() or public.is_admin());
-create policy "products public/admin read" on public.products for select using(active or public.is_admin());
-create policy "products admin write" on public.products for all using(public.is_admin()) with check(public.is_admin());
-create policy "auctions public/admin read" on public.auctions for select using(status='active' or public.is_admin());
-create policy "auctions admin write" on public.auctions for all using(public.is_admin()) with check(public.is_admin());
-create policy "bids admin only" on public.bids for select using(public.is_admin());
-create policy "curiosities public/admin read" on public.curiosities for select using(status='published' or public.is_admin());
-create policy "curiosities admin write" on public.curiosities for all using(public.is_admin()) with check(public.is_admin());
-create policy "notifications admin only" on public.admin_notifications for all using(public.is_admin()) with check(public.is_admin());
-create or replace function public.claim_game_reward(p_game_key text) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();r integer;b integer;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;r:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;if r=0 then raise exception 'Juego no válido';end if;insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,r);update public.wallets set coins=coins+r where user_id=uid returning coins into b;insert into public.coin_transactions(user_id,amount,reason) values(uid,r,'Juego: '||p_game_key);return jsonb_build_object('coins',r,'balance',b);exception when unique_violation then raise exception 'Recompensa diaria ya reclamada';end$$;
-grant execute on function public.claim_game_reward(text) to authenticated;
-create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();a public.auctions%rowtype;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;if not p_phone_consent or p_phone !~ '^\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido';end if;select * into a from public.auctions where id=p_auction_id for update;if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada';end if;if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior a la mínima';end if;insert into public.bids(auction_id,user_id,phone,amount,phone_consent) values(a.id,uid,p_phone,p_amount,true);update public.auctions set current_bid=p_amount where id=a.id;insert into public.admin_notifications(title,body,kind) values('Nueva puja: '||a.title,'Oferta C$'||p_amount||' · usuario '||uid,'bid');return jsonb_build_object('success',true,'current_bid',p_amount);end$$;
-grant execute on function public.place_bid(uuid,numeric,text,boolean) to authenticated;
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-media','product-media',true,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']) on conflict(id) do nothing;
-create policy "public product media read" on storage.objects for select using(bucket_id='product-media');
-create policy "admin product media insert" on storage.objects for insert with check(bucket_id='product-media' and public.is_admin());
-create policy "admin product media update" on storage.objects for update using(bucket_id='product-media' and public.is_admin());
-create policy "admin product media delete" on storage.objects for delete using(bucket_id='product-media' and public.is_admin());
--- Asigna app_metadata.role=admin al usuario propietario desde el panel seguro de Supabase, nunca desde el navegador.||p_amount||' · usuario '||uid,'bid');return jsonb_build_object('success',true,'current_bid',p_amount);end$;
-grant execute on function public.place_bid(uuid,numeric,text,boolean) to authenticated;
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-media','product-media',true,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']) on conflict(id) do nothing;
-create policy "public product media read" on storage.objects for select using(bucket_id='product-media');
-create policy "admin product media insert" on storage.objects for insert with check(bucket_id='product-media' and public.is_admin());
-create policy "admin product media update" on storage.objects for update using(bucket_id='product-media' and public.is_admin());
-create policy "admin product media delete" on storage.objects for delete using(bucket_id='product-media' and public.is_admin());
--- Asigna app_metadata.role=admin al usuario propietario desde el panel seguro de Supabase, nunca desde el navegador.||w.amount||' · celular '||w.phone,'auction_winner');return jsonb_build_object('winner_user_id',w.user_id,'amount',w.amount,'phone',w.phone);end$;
+
+create or replace function public.admin_close_auction(p_auction_id uuid)
+returns jsonb language plpgsql security definer set search_path=pg_catalog,public
+as $$
+declare a public.auctions%rowtype; w public.bids%rowtype;
+begin
+ if not public.is_admin() then raise exception 'No autorizado'; end if;
+ select * into a from public.auctions where id=p_auction_id for update;
+ if not found then raise exception 'Subasta no encontrada'; end if;
+ select * into w from public.bids where auction_id=p_auction_id order by amount desc,created_at asc limit 1;
+ update public.auctions set status='closed',winner_user_id=w.user_id where id=p_auction_id;
+ insert into public.admin_notifications(title,body,kind) values('Subasta cerrada: '||a.title,case when w.id is null then 'Sin pujas.' else 'Oferta ganadora C$'||w.amount||' · usuario '||w.user_id end,'auction');
+ return jsonb_build_object('winner_user_id',w.user_id,'amount',w.amount);
+end $$;
+revoke all on function public.admin_close_auction(uuid) from public,anon;
 grant execute on function public.admin_close_auction(uuid) to authenticated;
 
-create table if not exists public.curiosities(id uuid primary key default gen_random_uuid(),title text not null,body text not null,category text not null,emoji text default '💡',source_url text,status text not null default 'draft' check(status in('draft','published')),published_at timestamptz,created_at timestamptz not null default now());
-create table if not exists public.admin_notifications(id uuid primary key default gen_random_uuid(),title text not null,body text not null,kind text not null,created_at timestamptz not null default now());
-create or replace function public.new_chispa_user() returns trigger language plpgsql security definer set search_path=public as $$begin insert into public.profiles(id,nick) values(new.id,coalesce(new.raw_user_meta_data->>'nick','Chispero')) on conflict do nothing;insert into public.wallets(user_id) values(new.id) on conflict do nothing;return new;end$$;
-drop trigger if exists chispa_user_created on auth.users;create trigger chispa_user_created after insert on auth.users for each row execute procedure public.new_chispa_user();
-alter table public.profiles enable row level security;alter table public.wallets enable row level security;alter table public.coin_transactions enable row level security;alter table public.game_claims enable row level security;alter table public.products enable row level security;alter table public.auctions enable row level security;alter table public.bids enable row level security;alter table public.curiosities enable row level security;alter table public.admin_notifications enable row level security;
-create policy "profile owner or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
-drop policy if exists "profile owner or admin update" on public.profiles;
-create policy "profile owner or admin update" on public.profiles for update using(id=auth.uid() or public.is_admin()) with check(id=auth.uid() or public.is_admin());
-revoke update on public.profiles from authenticated;
-grant update(nick,avatar) on public.profiles to authenticated;
-create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text) returns void language plpgsql security definer set search_path=public as $begin if not public.is_admin() then raise exception 'No autorizado';end if;if p_status not in ('active','suspended') then raise exception 'Estado inválido';end if;update public.profiles set status=p_status where id=p_user_id;end$;
+create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text)
+returns void language plpgsql security definer set search_path=pg_catalog,public
+as $$
+begin
+ if not public.is_admin() then raise exception 'No autorizado'; end if;
+ if p_status not in('active','suspended') then raise exception 'Estado inválido'; end if;
+ update public.profiles set status=p_status,updated_at=now() where id=p_user_id;
+ if not found then raise exception 'Usuario no encontrado'; end if;
+end $$;
+revoke all on function public.admin_set_profile_status(uuid,text) from public,anon;
 grant execute on function public.admin_set_profile_status(uuid,text) to authenticated;
-create policy "wallet owner/admin read" on public.wallets for select using(user_id=auth.uid() or public.is_admin());
-create policy "transactions owner/admin read" on public.coin_transactions for select using(user_id=auth.uid() or public.is_admin());
-create policy "products public/admin read" on public.products for select using(active or public.is_admin());
-create policy "products admin write" on public.products for all using(public.is_admin()) with check(public.is_admin());
-create policy "auctions public/admin read" on public.auctions for select using(status='active' or public.is_admin());
-create policy "auctions admin write" on public.auctions for all using(public.is_admin()) with check(public.is_admin());
-create policy "bids admin only" on public.bids for select using(public.is_admin());
-create policy "curiosities public/admin read" on public.curiosities for select using(status='published' or public.is_admin());
-create policy "curiosities admin write" on public.curiosities for all using(public.is_admin()) with check(public.is_admin());
-create policy "notifications admin only" on public.admin_notifications for all using(public.is_admin()) with check(public.is_admin());
-create or replace function public.claim_game_reward(p_game_key text) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();r integer;b integer;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;r:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;if r=0 then raise exception 'Juego no válido';end if;insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,r);update public.wallets set coins=coins+r where user_id=uid returning coins into b;insert into public.coin_transactions(user_id,amount,reason) values(uid,r,'Juego: '||p_game_key);return jsonb_build_object('coins',r,'balance',b);exception when unique_violation then raise exception 'Recompensa diaria ya reclamada';end$$;
-grant execute on function public.claim_game_reward(text) to authenticated;
-create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean) returns jsonb language plpgsql security definer set search_path=public as $$declare uid uuid:=auth.uid();a public.auctions%rowtype;s text;begin if uid is null then raise exception 'Inicia sesión';end if;select status into s from public.profiles where id=uid;if s is distinct from 'active' then raise exception 'Perfil suspendido';end if;if not p_phone_consent or p_phone !~ '^\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido';end if;select * into a from public.auctions where id=p_auction_id for update;if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada';end if;if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior a la mínima';end if;insert into public.bids(auction_id,user_id,phone,amount,phone_consent) values(a.id,uid,p_phone,p_amount,true);update public.auctions set current_bid=p_amount where id=a.id;insert into public.admin_notifications(title,body,kind) values('Nueva puja: '||a.title,'Oferta C$'||p_amount||' · usuario '||uid,'bid');return jsonb_build_object('success',true,'current_bid',p_amount);end$$;
-grant execute on function public.place_bid(uuid,numeric,text,boolean) to authenticated;
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('product-media','product-media',true,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']) on conflict(id) do nothing;
-create policy "public product media read" on storage.objects for select using(bucket_id='product-media');
-create policy "admin product media insert" on storage.objects for insert with check(bucket_id='product-media' and public.is_admin());
-create policy "admin product media update" on storage.objects for update using(bucket_id='product-media' and public.is_admin());
-create policy "admin product media delete" on storage.objects for delete using(bucket_id='product-media' and public.is_admin());
--- Asigna app_metadata.role=admin al usuario propietario desde el panel seguro de Supabase, nunca desde el navegador.
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('product-media','product-media',true,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'])
+on conflict(id) do update set public=true,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists product_media_public_read on storage.objects;
+drop policy if exists product_media_admin_insert on storage.objects;
+drop policy if exists product_media_admin_update on storage.objects;
+drop policy if exists product_media_admin_delete on storage.objects;
+create policy product_media_public_read on storage.objects for select to anon,authenticated using(bucket_id='product-media');
+create policy product_media_admin_insert on storage.objects for insert to authenticated with check(bucket_id='product-media' and public.is_admin());
+create policy product_media_admin_update on storage.objects for update to authenticated using(bucket_id='product-media' and public.is_admin()) with check(bucket_id='product-media' and public.is_admin());
+create policy product_media_admin_delete on storage.objects for delete to authenticated using(bucket_id='product-media' and public.is_admin());
+
+-- Administrators are assigned only through trusted Supabase Auth app_metadata.
+-- Never place service_role keys or passwords in frontend code.
