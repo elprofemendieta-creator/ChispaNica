@@ -1,7 +1,7 @@
 /* Chispa Nica — aplicación principal. El modo local es demostrativo; las recompensas reales requieren Supabase y las políticas SQL incluidas. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CONFIG=window.CHISPA_CONFIG||{};
-const supabase=window.supabase&&CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
+const supabase=window.supabase&&CONFIG.SUPABASE_URL&&!CONFIG.SUPABASE_URL.includes('TU-PROYECTO')&&CONFIG.SUPABASE_ANON_KEY&&!CONFIG.SUPABASE_ANON_KEY.includes('TU_SUPABASE')?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
 const AVATARS=['⚡','🦊','🐼','🐸','🦄','🐯','🐙','🐧','🐱','🐵','🦋','🐢'];
 let CURIOSITIES=[
 {emoji:'🐙',category:'Naturaleza',title:'Los pulpos tienen tres corazones',body:'Dos corazones bombean sangre hacia las branquias y el tercero la distribuye al resto del cuerpo.'},
