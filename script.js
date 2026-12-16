@@ -847,3 +847,54 @@ document.addEventListener('DOMContentLoaded', function () {
 
   console.log('✅ ChispaNica inicializado correctamente.');
 });
+
+
+// Tema claro/oscuro: preferencia guardada localmente en el dispositivo.
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('chispa-theme');
+  const preferredDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+    if (toggle) {
+      const dark = theme === 'dark';
+      toggle.innerHTML = dark
+        ? '<i class="fas fa-sun"></i><span class="theme-label">Claro</span>'
+        : '<i class="fas fa-moon"></i><span class="theme-label">Oscuro</span>';
+      toggle.setAttribute('aria-label', dark ? 'Activar modo claro' : 'Activar modo oscuro');
+      toggle.title = dark ? 'Activar modo claro' : 'Activar modo oscuro';
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#111323' : '#fff7ed');
+  };
+  applyTheme(savedTheme || (preferredDark ? 'dark' : 'light'));
+  toggle?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('chispa-theme', next);
+    applyTheme(next);
+  });
+
+  // Sincroniza el estado activo entre navegación superior e inferior.
+  const syncNavigation = (pageId) => {
+    document.querySelectorAll('[data-page]').forEach((item) => {
+      item.classList.toggle('active', item.dataset.page === pageId);
+    });
+  };
+  document.querySelectorAll('.desktop-nav-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      if (window.navigateTo) window.navigateTo(item.dataset.page);
+      syncNavigation(item.dataset.page);
+    });
+  });
+  document.querySelectorAll('.bottom-nav .nav-item').forEach((item) => {
+    item.addEventListener('click', () => syncNavigation(item.dataset.page));
+  });
+  const originalNavigate = window.navigateTo;
+  if (typeof originalNavigate === 'function') {
+    window.navigateTo = (pageId) => {
+      originalNavigate(pageId);
+      syncNavigation(pageId);
+    };
+  }
+});
