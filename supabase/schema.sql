@@ -106,6 +106,11 @@ revoke all on function public.handle_new_chispa_user() from public,anon,authenti
 drop trigger if exists chispa_user_created on auth.users;
 create trigger chispa_user_created after insert on auth.users
 for each row execute function public.handle_new_chispa_user();
+insert into public.profiles(id,nick,avatar,status)
+select id,coalesce(raw_user_meta_data->>'nick','Chispero'),'⚡','active' from auth.users
+on conflict(id) do nothing;
+insert into public.wallets(user_id,coins,diamonds)
+select id,0,0 from auth.users on conflict(user_id) do nothing;
 
 -- Replace old policies on tables managed by this application.
 do $$
@@ -131,6 +136,10 @@ create policy profiles_select_own_or_admin on public.profiles for select to auth
 create policy profiles_update_own_or_admin on public.profiles for update to authenticated using(id=(select auth.uid()) or public.is_admin()) with check(id=(select auth.uid()) or public.is_admin());
 revoke update on public.profiles from anon,authenticated;
 grant update(nick,avatar) on public.profiles to authenticated;
+grant select on public.profiles,public.wallets,public.coin_transactions,public.game_claims,public.bids,public.admin_notifications to authenticated;
+grant select on public.products,public.auctions,public.curiosities to anon,authenticated;
+grant insert,update,delete on public.products,public.auctions,public.curiosities to authenticated;
+grant usage,select on all sequences in schema public to authenticated;
 
 create policy wallets_select_own_or_admin on public.wallets for select to authenticated using(user_id=(select auth.uid()) or public.is_admin());
 revoke insert,update,delete on public.wallets from anon,authenticated;
