@@ -9,7 +9,7 @@ export default async function handler(request) {
   try {
     const { count = 7 } = await request.json();
     const prompt = 'Genera ' + Math.min(7, Math.max(1, count)) + ' curiosidades científicas breves en español. Devuelve SOLO JSON {"items":[{"emoji":"🔬","category":"Ciencia","title":"Título","body":"Explicación precisa de 40 a 65 palabras","source":"Institución confiable","source_url":"URL pública"}]}. Prioriza NASA, NOAA, Smithsonian, universidades y museos. No inventes fuentes ni cifras; deja URL vacía si no puedes verificarla. Evita consejos médicos.';
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + key, {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + key, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4 } })
