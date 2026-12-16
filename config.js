@@ -1,6 +1,6 @@
-/* Configuración pública. La anon key de Supabase está diseñada para usarse en el cliente; nunca pongas aquí service_role ni claves secretas. */
+/* Configuración pública. La clave publishable/anon está diseñada para el cliente; nunca pongas service_role ni claves secretas aquí. */
 window.CHISPA_CONFIG={
- SUPABASE_URL:"https://TU-PROYECTO.supabase.co",
- SUPABASE_ANON_KEY:"TU_SUPABASE_ANON_KEY",
+ SUPABASE_URL:"https://vrfdvythxysbhugrermx.supabase.co",
+ SUPABASE_ANON_KEY:"sb_publishable_qomvhRRFkvrepVZkJgAJaw_JMLuWh_t",
  WHATSAPP_NUMBER:""
 };
