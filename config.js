@@ -2,5 +2,5 @@
 window.CHISPA_CONFIG={
  SUPABASE_URL:"https://vrfdvythxysbhugrermx.supabase.co",
  SUPABASE_ANON_KEY:"sb_publishable_qomvhRRFkvrepVZkJgAJaw_JMLuWh_t",
- WHATSAPP_NUMBER:""
+ WHATSAPP_NUMBER:"50588170531"
 };
