@@ -1,8 +1,15 @@
-const C=window.CHISPA_CONFIG||{},SB=window.supabase,db=SB&&C.SUPABASE_URL&&!C.SUPABASE_URL.includes('TU-PROYECTO')&&C.SUPABASE_ANON_KEY&&!C.SUPABASE_ANON_KEY.includes('TU_SUPABASE')?SB.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;const $=s=>document.querySelector(s);let drafts=[];
+const C=window.CHISPA_CONFIG||{};let db=null;const $=s=>document.querySelector(s);let drafts=[];
+async function initDb(){
+ const configured=C.SUPABASE_URL&&!C.SUPABASE_URL.includes('TU-PROYECTO')&&C.SUPABASE_ANON_KEY&&!C.SUPABASE_ANON_KEY.includes('TU_SUPABASE');
+ if(!configured)return null;
+ if(!window.supabase)await new Promise(resolve=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.async=true;script.onload=resolve;script.onerror=resolve;setTimeout(resolve,9000);document.head.appendChild(script)});
+ if(window.supabase)db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+ return db;
+}
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function boot(){if(!db){$('#admin-login-msg').textContent='Configura config.js y ejecuta supabase/schema.sql.';return}const {data:{session}}=await db.auth.getSession();if(session?.user?.app_metadata?.role==='admin'){show()}else if(session){$('#admin-login-msg').textContent='Esta cuenta no tiene rol administrativo.';await db.auth.signOut()}}
+async function boot(){await initDb();if(!db){$('#admin-login-msg').textContent='Configura config.js y ejecuta supabase/schema.sql.';return}const {data:{session}}=await db.auth.getSession();if(session?.user?.app_metadata?.role==='admin'){show()}else if(session){$('#admin-login-msg').textContent='Esta cuenta no tiene rol administrativo.';await db.auth.signOut()}}
 function show(){$('#admin-login').hidden=true;$('#admin-app').hidden=false;refresh()}
-$('#admin-login-form').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('#admin-email').value,password:$('#admin-password').value});if(error)$('#admin-login-msg').textContent=error.message;else boot()};
+$('#admin-login-form').onsubmit=async e=>{e.preventDefault();await initDb();if(!db){$('#admin-login-msg').textContent='Configura Supabase y vuelve a intentar.';return}const {error}=await db.auth.signInWithPassword({email:$('#admin-email').value,password:$('#admin-password').value});if(error)$('#admin-login-msg').textContent=error.message;else boot()};
 $('#admin-logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab))});
 async function refresh(){await Promise.all([stats(),products(),auctions(),curiosities(),users(),notifications()])}
