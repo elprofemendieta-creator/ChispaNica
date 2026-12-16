@@ -1,11 +1,12 @@
 {
-  "name": "ChispaNica",
-  "short_name": "ChispaNica",
-  "description": "Juega, aprende y gana recompensas",
-  "start_url": "/",
+  "name": "Chispa Nica",
+  "short_name": "Chispa Nica",
+  "description": "Juega, aprende, descubre y compra",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#e9f8f3",
+  "theme_color": "#dff7ef",
   "orientation": "portrait",
   "icons": [
     {
