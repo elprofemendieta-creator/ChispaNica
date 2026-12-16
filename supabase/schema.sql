@@ -193,7 +193,7 @@ begin
  if uid is null then raise exception 'Inicia sesión para pujar'; end if;
  select status into profile_status from public.profiles where id=uid;
  if profile_status is distinct from 'active' then raise exception 'Perfil suspendido o no disponible'; end if;
- if not coalesce(p_phone_consent,false) or p_phone !~ '^\\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido'; end if;
+ if not coalesce(p_phone_consent,false) or p_phone !~ '^\+?[0-9 -]{8,18}$' then raise exception 'Número o consentimiento inválido'; end if;
  select * into a from public.auctions where id=p_auction_id for update;
  if not found or a.status<>'active' or a.ends_at<=now() then raise exception 'Subasta cerrada'; end if;
  if p_amount<a.current_bid+a.min_increment then raise exception 'Oferta inferior al mínimo'; end if;
