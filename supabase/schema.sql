@@ -14,7 +14,12 @@ create or replace function public.new_chispa_user() returns trigger language plp
 drop trigger if exists chispa_user_created on auth.users;create trigger chispa_user_created after insert on auth.users for each row execute procedure public.new_chispa_user();
 alter table public.profiles enable row level security;alter table public.wallets enable row level security;alter table public.coin_transactions enable row level security;alter table public.game_claims enable row level security;alter table public.products enable row level security;alter table public.auctions enable row level security;alter table public.bids enable row level security;alter table public.curiosities enable row level security;alter table public.admin_notifications enable row level security;
 create policy "profile owner or admin read" on public.profiles for select using(id=auth.uid() or public.is_admin());
+drop policy if exists "profile owner or admin update" on public.profiles;
 create policy "profile owner or admin update" on public.profiles for update using(id=auth.uid() or public.is_admin()) with check(id=auth.uid() or public.is_admin());
+revoke update on public.profiles from authenticated;
+grant update(nick,avatar) on public.profiles to authenticated;
+create or replace function public.admin_set_profile_status(p_user_id uuid,p_status text) returns void language plpgsql security definer set search_path=public as $begin if not public.is_admin() then raise exception 'No autorizado';end if;if p_status not in ('active','suspended') then raise exception 'Estado inválido';end if;update public.profiles set status=p_status where id=p_user_id;end$;
+grant execute on function public.admin_set_profile_status(uuid,text) to authenticated;
 create policy "wallet owner/admin read" on public.wallets for select using(user_id=auth.uid() or public.is_admin());
 create policy "transactions owner/admin read" on public.coin_transactions for select using(user_id=auth.uid() or public.is_admin());
 create policy "products public/admin read" on public.products for select using(active or public.is_admin());
