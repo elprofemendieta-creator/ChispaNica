@@ -5,12 +5,12 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>ChispaNica – Aprende, juega y conecta</title>
   
   <!-- Metadatos PWA -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#f97316" />
+  <meta name="theme-color" content="#fff7ed" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   
@@ -47,6 +47,7 @@
             <span id="userDiamonds">0</span>
           </div>
         </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Cambiar tema" title="Cambiar tema"><i class="fas fa-moon"></i><span class="theme-label">Oscuro</span></button>
         <div class="user-section">
           <div class="user-profile" id="userProfile" style="display:none;">
             <div class="user-avatar" id="userAvatar">U</div>
@@ -60,6 +61,18 @@
       </div>
     </div>
   </header>
+
+  <!-- Navegación de escritorio -->
+  <nav class="desktop-nav" aria-label="Navegación principal">
+    <div class="desktop-nav-inner">
+      <button class="desktop-nav-item active" data-page="page-inicio"><i class="fas fa-house"></i> Inicio</button>
+      <button class="desktop-nav-item" data-page="page-juegos"><i class="fas fa-gamepad"></i> Juegos</button>
+      <button class="desktop-nav-item" data-page="page-cursos"><i class="fas fa-lightbulb"></i> Aprende</button>
+      <button class="desktop-nav-item" data-page="page-tienda"><i class="fas fa-store"></i> Tienda</button>
+      <button class="desktop-nav-item" data-page="page-comunidad"><i class="fas fa-users"></i> Comunidad</button>
+      <button class="desktop-nav-item" data-page="page-mas"><i class="fas fa-ellipsis"></i> Más</button>
+    </div>
+  </nav>
 
   <!-- ===== CONTENIDO PRINCIPAL ===== -->
   <main class="app-main">
@@ -423,7 +436,7 @@
     </button>
     <button class="nav-item" data-page="page-cursos">
       <i class="fas fa-graduation-cap"></i>
-      <span>Cursos</span>
+      <span>Aprende</span>
     </button>
     <button class="nav-item" data-page="page-tienda">
       <i class="fas fa-store"></i>
