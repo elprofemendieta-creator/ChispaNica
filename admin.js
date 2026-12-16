@@ -1,4 +1,4 @@
-const C=window.CHISPA_CONFIG||{},SB=window.supabase,db=SB&&C.SUPABASE_URL&&C.SUPABASE_ANON_KEY?SB.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;const $=s=>document.querySelector(s);let drafts=[];
+const C=window.CHISPA_CONFIG||{},SB=window.supabase,db=SB&&C.SUPABASE_URL&&!C.SUPABASE_URL.includes('TU-PROYECTO')&&C.SUPABASE_ANON_KEY&&!C.SUPABASE_ANON_KEY.includes('TU_SUPABASE')?SB.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY):null;const $=s=>document.querySelector(s);let drafts=[];
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function boot(){if(!db){$('#admin-login-msg').textContent='Configura config.js y ejecuta supabase/schema.sql.';return}const {data:{session}}=await db.auth.getSession();if(session?.user?.app_metadata?.role==='admin'){show()}else if(session){$('#admin-login-msg').textContent='Esta cuenta no tiene rol administrativo.';await db.auth.signOut()}}
 function show(){$('#admin-login').hidden=true;$('#admin-app').hidden=false;refresh()}
