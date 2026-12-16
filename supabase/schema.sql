@@ -164,26 +164,47 @@ create policy curiosities_admin_update on public.curiosities for update to authe
 create policy curiosities_admin_delete on public.curiosities for delete to authenticated using(public.is_admin());
 create policy admin_notifications_admin_only on public.admin_notifications for all to authenticated using(public.is_admin()) with check(public.is_admin());
 
-create or replace function public.claim_game_reward(p_game_key text)
-returns jsonb language plpgsql security definer set search_path=pg_catalog,public
+drop function if exists public.claim_game_reward(text);
+create or replace function public.claim_game_reward(
+ p_game_key text,p_score integer,p_duration_seconds integer
+)
+returns jsonb language plpgsql security definer set search_path=''
 as $$
-declare uid uuid:=auth.uid(); reward integer; new_balance integer; profile_status text;
+declare
+ uid uuid:=auth.uid();
+ reward integer;
+ new_balance integer;
+ profile_status text;
 begin
  if uid is null then raise exception 'Debes iniciar sesión'; end if;
- select status into profile_status from public.profiles where id=uid;
+ select p.status into profile_status from public.profiles p where p.id=uid;
  if profile_status is distinct from 'active' then raise exception 'Perfil suspendido o no disponible'; end if;
+ if p_duration_seconds is null or p_duration_seconds<1 or p_duration_seconds>14400 then
+  raise exception 'Duración de partida no válida';
+ end if;
  reward:=case p_game_key when 'trio' then 15 when 'pairs' then 20 when 'candy' then 10 when 'trivia' then 10 else 0 end;
  if reward=0 then raise exception 'Juego no válido'; end if;
+ if p_game_key='trio' and (p_score<>1 or p_duration_seconds<5) then
+  raise exception 'Completa Caza el Trío antes de reclamar';
+ elsif p_game_key='pairs' and (p_score not in (6,8,10) or p_duration_seconds<8) then
+  raise exception 'Completa todas las parejas antes de reclamar';
+ elsif p_game_key='candy' and (p_score<100 or p_score>5000 or p_duration_seconds<15) then
+  raise exception 'La puntuación de Chispa Candy no cumple los requisitos';
+ elsif p_game_key='trivia' and (p_score<3 or p_score>10 or p_duration_seconds<10) then
+  raise exception 'Responde correctamente al menos tres preguntas';
+ end if;
  insert into public.game_claims(user_id,game_key,coins) values(uid,p_game_key,reward);
- update public.wallets set coins=coins+reward,updated_at=now() where user_id=uid returning coins into new_balance;
+ update public.wallets set coins=coins+reward,updated_at=now()
+ where user_id=uid returning coins into new_balance;
  if new_balance is null then raise exception 'Billetera no disponible'; end if;
  insert into public.coin_transactions(user_id,amount,reason,type,description)
  values(uid,reward,'Juego: '||p_game_key,'game','Recompensa de juego');
  return jsonb_build_object('coins',reward,'balance',new_balance);
-exception when unique_violation then raise exception 'Ya reclamaste la recompensa de este juego por hoy';
+exception when unique_violation then
+ raise exception 'Ya reclamaste la recompensa de este juego por hoy';
 end $$;
-revoke all on function public.claim_game_reward(text) from public,anon;
-grant execute on function public.claim_game_reward(text) to authenticated;
+revoke all on function public.claim_game_reward(text,integer,integer) from public,anon;
+grant execute on function public.claim_game_reward(text,integer,integer) to authenticated;
 
 create or replace function public.place_bid(p_auction_id uuid,p_amount numeric,p_phone text,p_phone_consent boolean)
 returns jsonb language plpgsql security definer set search_path=pg_catalog,public
