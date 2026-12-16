@@ -1,5 +1,5 @@
 /* Chispa Nica — aplicación principal. El modo local es demostrativo; las recompensas reales requieren Supabase y las políticas SQL incluidas. */
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)], esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
 const CONFIG=window.CHISPA_CONFIG||{};
 const supabase=window.supabase&&CONFIG.SUPABASE_URL&&CONFIG.SUPABASE_ANON_KEY?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY):null;
 const AVATARS=['⚡','🦊','🐼','🐸','🦄','🐯','🐙','🐧','🐱','🐵','🦋','🐢'];
@@ -60,3 +60,5 @@ async function loadAuctions(){if(!supabase)return renderAuctions([]);const {data
 loadAuctions();let selectedAuction=null;$('#auction-grid').onclick=e=>{const b=e.target.closest('[data-bid]');if(!b)return;selectedAuction={id:b.dataset.bid,title:b.dataset.title,min:b.dataset.min};$('#bid-title').textContent='Pujar por '+selectedAuction.title;$('#bid-amount').min=selectedAuction.min;$('#bid-amount').value=selectedAuction.min;$('#auction-dialog').showModal()};
 $('#bid-form').onsubmit=async e=>{e.preventDefault();const phone=$('#bid-phone').value.trim(),amount=Number($('#bid-amount').value);if(!/^\+?[0-9\s-]{8,18}$/.test(phone))return toast('Revisa el número de celular');if(amount<Number(selectedAuction.min))return toast('La puja mínima es C$ '+selectedAuction.min);if(!supabase)return toast('Las pujas se activarán al configurar la base de datos');const {data:{user}}=await supabase.auth.getUser();const {error}=await supabase.rpc('place_bid',{p_auction_id:selectedAuction.id,p_amount:amount,p_phone:phone,p_phone_consent:true});if(error)toast(error.message);else{$('#auction-dialog').close();toast('Puja registrada. ¡Mucha suerte!');loadAuctions()}};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(console.warn));
+
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('#install-app');b.hidden=false;b.onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true}});window.addEventListener('appinstalled',()=>toast('¡Chispa Nica instalada!'));
