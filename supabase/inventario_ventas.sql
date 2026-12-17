@@ -89,7 +89,7 @@ begin
  total_value:=p_quantity*p_unit_cost;
  insert into public.purchases(total,notes,created_by) values(total_value,nullif(trim(p_notes),''),auth.uid()) returning id into purchase_id;
  insert into public.purchase_items(purchase_id,product_id,quantity,unit_cost,subtotal) values(purchase_id,p.id,p_quantity,p_unit_cost,total_value);
- update public.products set stock=stock+p_quantity,cost_price=p_unit_cost,updated_at=now() where id=p.id;
+ update public.products set stock=stock+p_quantity,cost_price=case when p.stock+p_quantity=0 then p_unit_cost else ((p.stock*p.cost_price)+(p_quantity*p_unit_cost))/(p.stock+p_quantity) end,updated_at=now() where id=p.id;
  return jsonb_build_object('purchase_id',purchase_id,'investment',total_value,'new_stock',p.stock+p_quantity);
 end $$;
 revoke all on function public.admin_register_purchase(uuid,integer,numeric,text) from public,anon;
