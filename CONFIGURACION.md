@@ -62,7 +62,7 @@ La función `generar-curiosidades` genera un paquete cuando se solicita desde el
 
 ## 5. Inventario, compras, ventas y créditos
 
-En Supabase SQL Editor ejecuta una sola vez el archivo `supabase/inventario_ventas.sql` después de `supabase/schema.sql`. Esta migración agrega el costo privado de compra, movimientos de inventario, compras, ventas, clientes de crédito y abonos. No borra los productos existentes; su costo inicial queda en C$0 y debes actualizarlo en el panel antes de calcular márgenes reales.
+En Supabase SQL Editor ejecuta una sola vez el archivo `supabase/inventario_ventas.sql` después de `supabase/schema.sql`. Las migraciones `20261217035620_chispa_inventory_sales_credit.sql` y `20261217035654_protect_product_purchase_costs.sql` agregan movimientos de inventario, compras, ventas, clientes de crédito y abonos. El costo de compra queda en la tabla privada `product_costs`, protegida con RLS para administradores; no se expone en el catálogo público. Los productos existentes comienzan con costo C$0 y debes registrar su costo real mediante una compra antes de calcular márgenes reales.
 
 El panel administrativo incorpora Inventario, Compras, Venta rápida, Créditos y Ganancias. Las compras incrementan existencias; las ventas validan y descuentan existencias en una operación atómica. El catálogo público solo consulta productos activos con existencias mayores que cero y muestra únicamente el precio de venta. Los abonos se aplican a las cuentas pendientes más antiguas del cliente.
 
