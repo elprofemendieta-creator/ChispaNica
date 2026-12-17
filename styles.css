@@ -72,3 +72,5 @@ body.dark .game-toolbar select{background:#182436;color:#fff;border-color:#41566
  .mobile-nav{gap:2px}
  .mobile-nav button{min-width:0}
 }
+
+.product-title{border:0;padding:0;background:none;color:var(--ink);font:inherit;font-weight:1000;text-align:left;cursor:pointer}.product-title:hover{color:#168765;text-decoration:underline}.product-dialog .product-media{height:260px;border-radius:16px;margin-bottom:14px}.product-dialog .product-media img,.product-dialog .product-media video{object-fit:contain}.product-dialog .modal-box{gap:12px}
