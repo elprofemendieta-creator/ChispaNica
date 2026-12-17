@@ -57,7 +57,7 @@ function saveLocal(){localStorage.setItem(localKey,JSON.stringify({coins:state.c
 function updateWallet(){$('#coin-count').textContent=state.coins;$('#diamond-count').textContent=state.diamonds;$('#profile-name').textContent=state.nick==='Visitante'?'Entrar':state.nick}
 async function award(n,reason,score=0,duration=0){if(!supabase){toast('Conecta con Chispa Nica para validar tu recompensa. No se sumaron monedas localmente.');return false}if(supabase){const game=reason==='Caza el Trío'?'trio':reason==='Busca Pareja'?'pairs':reason==='Chispa Candy'?'candy':'trivia';const {data,error}=await supabase.rpc('claim_game_reward',{p_game_key:game,p_score:score,p_duration_seconds:duration});if(error){toast(error.message);return false}state.coins=data.balance;saveLocal();toast('+'+data.coins+' monedas · '+reason);return true}state.coins+=n;saveLocal();toast('+'+n+' monedas · '+reason+' (modo local)');return true}
 const PAGE_META={
- inicio:['Chispa Nica | Juega · Aprende · Descubre','Juegos mentales, trivia nicaragüense, curiosidades y aprendizaje para disfrutar en familia.'],
+ inicio:['Chispa Nica | Encuentra algo genial','Compra productos, descubre ofertas y participa en subastas en Chispa Nica.'],
  juegos:['Juegos mentales y trivia | Chispa Nica','Juega Caza el Trío, Busca Pareja, Chispa Candy y Trivia Relámpago. Retos para entrenar tu mente.'],
  aprende:['Curiosidades y aprendizaje | Chispa Nica','Descubre curiosidades de ciencia, geografía, naturaleza y cultura nicaragüense.'],
  tienda:['Tienda Chispa | Chispa Nica','Descubre productos disponibles en Chispa Nica y consulta cómo comprarlos.'],
