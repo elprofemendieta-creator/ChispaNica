@@ -20,8 +20,8 @@
  });
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||!panels[b.dataset.tab])return;nav.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+b.dataset.tab));if(b.dataset.tab==='profits')loadProfits()});
  async function loadProducts(){
-  const {data,error}=await db.from('products').select('id,name,price,cost_price,stock,active').order('name');
-  if(error)throw error;products=data||[];
+  const [{data,error},{data:costRows,error:costError}]=await Promise.all([db.from('products').select('id,name,price,stock,active').order('name'),db.from('product_costs').select('product_id,cost_price')]);
+  if(error)throw error;if(costError)throw costError;const costs=Object.fromEntries((costRows||[]).map(x=>[x.product_id,Number(x.cost_price||0)]));products=(data||[]).map(p=>({...p,cost_price:costs[p.id]||0}));
   const options=products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · stock '+p.stock+'</option>').join('');
   ['#buy-product','#sale-product'].forEach(sel=>{const el=$(sel);if(el)el.innerHTML=options||'<option value="">No hay productos</option>'});
   $('#inv-list').innerHTML=products.map(p=>'<div class="admin-row"><div><b>'+esc(p.name)+'</b><p>Existencias: '+p.stock+' · Compra: '+money(p.cost_price)+' · Venta: '+money(p.price)+'</p></div><span>'+ (p.stock>0?'Disponible':'Agotado')+'</span></div>').join('')||'Sin productos';
