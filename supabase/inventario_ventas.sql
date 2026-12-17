@@ -128,7 +128,7 @@ grant execute on function public.admin_register_sale(uuid,integer,numeric,text,t
 create or replace function public.admin_register_credit_payment(p_customer_id uuid,p_amount numeric,p_sale_id uuid default null,p_note text default null)
 returns jsonb language plpgsql security invoker set search_path=pg_catalog,public
 as $$
-declare c public.credit_customers%rowtype; remaining numeric(12,2);
+declare c public.credit_customers%rowtype; remaining numeric(12,2); v record; left_to_apply numeric(12,2); portion numeric(12,2);
 begin
  if not public.is_admin() then raise exception 'No autorizado'; end if;
  if p_amount is null or p_amount<=0 then raise exception 'El abono debe ser mayor que cero'; end if;
@@ -141,15 +141,13 @@ begin
   if not found then raise exception 'La venta no tiene ese saldo pendiente'; end if;
  else
   -- Abono general: aplicar primero a las deudas más antiguas.
-  declare v record; left_to_apply numeric(12,2):=p_amount; portion numeric(12,2);
-  begin
-   for v in select id,balance_due from public.sales where customer_id=p_customer_id and balance_due>0 order by created_at for update loop
-    exit when left_to_apply<=0;
-    portion:=least(v.balance_due,left_to_apply);
-    update public.sales set paid_amount=paid_amount+portion,balance_due=balance_due-portion where id=v.id;
-    left_to_apply:=left_to_apply-portion;
-   end loop;
-  end;
+  left_to_apply:=p_amount;
+  for v in select id,balance_due from public.sales where customer_id=p_customer_id and balance_due>0 order by created_at for update loop
+   exit when left_to_apply<=0;
+   portion:=least(v.balance_due,left_to_apply);
+   update public.sales set paid_amount=paid_amount+portion,balance_due=balance_due-portion where id=v.id;
+   left_to_apply:=left_to_apply-portion;
+  end loop;
  end if;
  update public.credit_customers set balance=balance-p_amount,updated_at=now() where id=p_customer_id returning balance into remaining;
  insert into public.credit_payments(customer_id,sale_id,amount,note,created_by) values(p_customer_id,p_sale_id,p_amount,nullif(trim(p_note),''),auth.uid());
