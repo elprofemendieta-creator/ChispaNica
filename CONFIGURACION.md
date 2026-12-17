@@ -58,3 +58,12 @@ La función `generar-curiosidades` genera un paquete cuando se solicita desde el
 - El paquete IA no debe publicarse sin revisión humana de exactitud y fuentes.
 - Los textos legales son borradores generales. Antes de abrir al público, completa la identidad legal del titular, domicilio, correo, tratamiento de datos, plazos de conservación, garantías, devoluciones, entregas, precios, impuestos y mecanismos de reclamación conforme a la legislación nicaragüense aplicable.
 - No habilites ventas, promociones o recompensas hasta revisar sus reglas comerciales, tributarias y de protección al consumidor.
+
+
+## 5. Inventario, compras, ventas y créditos
+
+En Supabase SQL Editor ejecuta una sola vez el archivo `supabase/inventario_ventas.sql` después de `supabase/schema.sql`. Esta migración agrega el costo privado de compra, movimientos de inventario, compras, ventas, clientes de crédito y abonos. No borra los productos existentes; su costo inicial queda en C$0 y debes actualizarlo en el panel antes de calcular márgenes reales.
+
+El panel administrativo incorpora Inventario, Compras, Venta rápida, Créditos y Ganancias. Las compras incrementan existencias; las ventas validan y descuentan existencias en una operación atómica. El catálogo público solo consulta productos activos con existencias mayores que cero y muestra únicamente el precio de venta. Los abonos se aplican a las cuentas pendientes más antiguas del cliente.
+
+El reporte de ganancias calcula venta menos costo de los artículos vendidos (ganancia bruta); la inversión muestra el total de compras del período. No equivale a utilidad neta contable porque todavía no descuenta transporte, servicios, comisiones, mermas u otros gastos.
