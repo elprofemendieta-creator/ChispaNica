@@ -106,7 +106,7 @@ begin
  if p_payment_method='credit' and (nullif(trim(p_customer_name),'') is null or nullif(trim(p_customer_phone),'') is null) then raise exception 'El crédito requiere nombre y celular'; end if;
  select * into p from public.products where id=p_product_id for update;
  if not found then raise exception 'Producto no encontrado'; end if;
- if p.stock<p_quantity then raise exception 'Existencias insuficientes. Disponibles: '||p.stock; end if;
+ if p.stock<p_quantity then raise exception 'Existencias insuficientes. Disponibles: %',p.stock; end if;
  total_value:=p_quantity*p_unit_price; cost_value:=p_quantity*p.cost_price; profit_value:=total_value-cost_value;
  if p_payment_method='credit' then
   insert into public.credit_customers(name,phone) values(trim(p_customer_name),trim(p_customer_phone))
