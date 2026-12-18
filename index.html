@@ -130,6 +130,9 @@
    empty.hidden=available.length>0;if(!available.length)empty.textContent='No hay subastas abiertas en este momento.';
   }catch(e){console.error('Cargador independiente de subastas:',e);showError('auctions-empty',e)}
  }
+ // Expone la carga independiente para que la navegación también refresque el catálogo.
+ window.chispaLoadPublicProducts=products;
+ window.chispaLoadPublicAuctions=auctions;
  // Ejecuta después del inicio normal; no depende de sus funciones ni de su SDK.
  setTimeout(()=>{products();auctions()},350);
 })();
@@ -166,6 +169,9 @@
    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   });
   window.scrollTo(0,0);
+  // La tienda y las subastas se vuelven a consultar al entrar a cada sección.
+  if(view==='tienda'&&typeof window.chispaLoadPublicProducts==='function')window.chispaLoadPublicProducts();
+  if(view==='subastas'&&typeof window.chispaLoadPublicAuctions==='function')window.chispaLoadPublicAuctions();
  });
 })();
 </script>
