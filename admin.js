@@ -1,4 +1,4 @@
-const C=window.CHISPA_CONFIG||{};let db=null;const $=s=>document.querySelector(s);let drafts=[];
+const C=window.CHISPA_CONFIG||{};let db=null;const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));let drafts=[];
 async function initDb(){
  const configured=C.SUPABASE_URL&&!C.SUPABASE_URL.includes('TU-PROYECTO')&&C.SUPABASE_ANON_KEY&&!C.SUPABASE_ANON_KEY.includes('TU_SUPABASE');
  if(!configured)return null;
