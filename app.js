@@ -185,7 +185,27 @@ supabaseReady.then(db=>{
 window.addEventListener('focus',()=>{if(document.visibilityState==='visible'){loadProducts();loadAuctions()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){loadProducts();loadAuctions()}});
 let selectedAuction=null;$('#close-auction').onclick=()=>$('#auction-dialog').close();$('#auction-grid').onclick=e=>{const b=e.target.closest('[data-bid]');if(!b)return;selectedAuction={id:b.dataset.bid,title:b.dataset.title,min:b.dataset.min};$('#bid-title').textContent='Pujar por '+selectedAuction.title;$('#bid-amount').min=selectedAuction.min;$('#bid-amount').value=selectedAuction.min;$('#auction-dialog').showModal()};
-$('#bid-form').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const form=$('#bid-form'),submit=form.querySelector('button[type="submit"]'),phone=$('#bid-phone').value.trim(),amount=Number($('#bid-amount').value);if(!selectedAuction)return toast('Selecciona una subasta antes de pujar');if(!/^\+?[0-9\s-]{8,18}$/.test(phone))return toast('Revisa el número de celular');if(!$('#bid-consent').checked)return toast('Debes aceptar el consentimiento para participar');if(!Number.isFinite(amount)||amount<Number(selectedAuction.min))return toast('La puja mínima es C$ '+selectedAuction.min);submit.disabled=true;submit.textContent='Enviando…';try{const client=await supabaseReady;if(!client)throw new Error('No se pudo conectar con el servicio de pujas. Recarga la página e inténtalo nuevamente.');const {data,error}=await client.rpc('place_bid',{p_auction_id:selectedAuction.id,p_amount:amount,p_phone:phone,p_phone_consent:true});if(error)throw error;if(!data?.success)throw new Error('No recibimos confirmación de la puja.');$('#auction-dialog').close();form.reset();toast('¡Puja registrada! Tu oferta fue enviada correctamente.');await loadAuctions()}catch(error){console.error('Error enviando puja:',error);toast(error.message||'No se pudo enviar la puja. Inténtalo nuevamente.')}finally{submit.disabled=false;submit.textContent='Enviar puja'}};
+$('#bid-form').onsubmit=async e=>{
+ e.preventDefault();e.stopPropagation();
+ const form=$('#bid-form'),submit=form.querySelector('button[type="submit"]');
+ const phone=$('#bid-phone').value.trim(),amount=Number($('#bid-amount').value);
+ if(!selectedAuction)return toast('Selecciona una subasta antes de pujar');
+ if(!/^\\+?[0-9\\s-]{8,18}$/.test(phone))return toast('Revisa el número de celular');
+ if(!$('#bid-consent').checked)return toast('Debes aceptar el consentimiento para participar');
+ if(!Number.isFinite(amount)||amount<Number(selectedAuction.min))return toast('La puja mínima es C$ '+selectedAuction.min);
+ submit.disabled=true;submit.textContent='Enviando…';
+ try{
+  const url=CONFIG.SUPABASE_URL.replace(/\\/$/,'')+'/rest/v1/rpc/place_bid';
+  const key=CONFIG.SUPABASE_ANON_KEY;
+  if(!url||!key)throw new Error('El servicio de pujas no está configurado.');
+  const response=await fetch(url,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_auction_id:selectedAuction.id,p_amount:amount,p_phone:phone,p_phone_consent:true})});
+  const raw=await response.text();let result={};try{result=raw?JSON.parse(raw):{}}catch{}
+  if(!response.ok)throw new Error(result.message||result.msg||result.error||'No se pudo registrar la puja (HTTP '+response.status+').');
+  if(!result?.success)throw new Error('No recibimos confirmación de la puja.');
+  $('#auction-dialog').close();form.reset();toast('¡Puja registrada! Tu oferta fue enviada correctamente.');await loadAuctions();
+ }catch(error){console.error('Error enviando puja:',error);toast(error.message||'No se pudo enviar la puja. Inténtalo nuevamente.')}
+ finally{submit.disabled=false;submit.textContent='Enviar puja'}
+};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(console.warn));
 
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=$('#install-app');b.hidden=false;b.onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true}});window.addEventListener('appinstalled',()=>toast('¡Chispa Nica instalada!'));
