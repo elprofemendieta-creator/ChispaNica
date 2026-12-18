@@ -159,3 +159,60 @@ grant execute on function public.admin_register_credit_payment(uuid,numeric,uuid
 -- El catálogo público no muestra productos agotados.
 drop policy if exists products_public_read_active on public.products;
 create policy products_public_read_active on public.products for select to anon,authenticated using((active and stock>0) or public.is_admin());
+
+
+-- Herramientas administrativas protegidas para borrar productos/clientes y reiniciar datos comerciales.
+create or replace function public.admin_delete_product(p_product_id uuid)
+returns void language plpgsql security invoker set search_path=pg_catalog,public
+as $$
+begin
+ if not public.is_admin() then raise exception 'No autorizado'; end if;
+ if exists(select 1 from public.sale_items where product_id=p_product_id) or exists(select 1 from public.purchase_items where product_id=p_product_id) then
+  raise exception 'Este producto tiene movimientos de inventario o ventas. Ocúltalo para conservar el historial; el reinicio comercial permite borrar todos esos registros.';
+ end if;
+ delete from public.auctions where product_id=p_product_id;
+ delete from public.products where id=p_product_id;
+ if not found then raise exception 'Producto no encontrado'; end if;
+end $$;
+revoke all on function public.admin_delete_product(uuid) from public,anon;
+grant execute on function public.admin_delete_product(uuid) to authenticated;
+
+create or replace function public.admin_delete_credit_customer(p_customer_id uuid)
+returns void language plpgsql security invoker set search_path=pg_catalog,public
+as $$
+begin
+ if not public.is_admin() then raise exception 'No autorizado'; end if;
+ if exists(select 1 from public.sales where customer_id=p_customer_id) or exists(select 1 from public.credit_payments where customer_id=p_customer_id) then
+  raise exception 'Este cliente tiene ventas o abonos registrados. No se puede borrar sin destruir el historial financiero. El reinicio comercial elimina ese historial de forma integral.';
+ end if;
+ delete from public.credit_customers where id=p_customer_id;
+ if not found then raise exception 'Cliente no encontrado'; end if;
+end $$;
+revoke all on function public.admin_delete_credit_customer(uuid) from public,anon;
+grant execute on function public.admin_delete_credit_customer(uuid) to authenticated;
+
+create or replace function public.admin_reset_commercial_data(p_confirmation text)
+returns jsonb language plpgsql security invoker set search_path=pg_catalog,public
+as $$
+declare v_products bigint; v_customers bigint; v_auctions bigint; v_sales bigint; v_purchases bigint;
+begin
+ if not public.is_admin() then raise exception 'No autorizado'; end if;
+ if p_confirmation is distinct from 'BORRAR DATOS COMERCIALES' then raise exception 'Confirmación incorrecta'; end if;
+ select count(*) into v_products from public.products;
+ select count(*) into v_customers from public.credit_customers;
+ select count(*) into v_auctions from public.auctions;
+ select count(*) into v_sales from public.sales;
+ select count(*) into v_purchases from public.purchases;
+ delete from public.credit_payments;
+ delete from public.sale_items;
+ delete from public.sales;
+ delete from public.purchase_items;
+ delete from public.purchases;
+ delete from public.bids;
+ delete from public.auctions;
+ delete from public.credit_customers;
+ delete from public.products;
+ return jsonb_build_object('products_deleted',v_products,'customers_deleted',v_customers,'auctions_deleted',v_auctions,'sales_deleted',v_sales,'purchases_deleted',v_purchases);
+end $$;
+revoke all on function public.admin_reset_commercial_data(text) from public,anon;
+grant execute on function public.admin_reset_commercial_data(text) to authenticated;
