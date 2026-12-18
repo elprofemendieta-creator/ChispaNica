@@ -190,12 +190,12 @@ $('#bid-form').onsubmit=async e=>{
  const form=$('#bid-form'),submit=form.querySelector('button[type="submit"]');
  const phone=$('#bid-phone').value.trim(),amount=Number($('#bid-amount').value);
  if(!selectedAuction)return toast('Selecciona una subasta antes de pujar');
- if(!/^\\+?[0-9\\s-]{8,18}$/.test(phone))return toast('Revisa el número de celular');
+ if(!/^\+?[0-9\s-]{8,18}$/.test(phone))return toast('Revisa el número de celular');
  if(!$('#bid-consent').checked)return toast('Debes aceptar el consentimiento para participar');
  if(!Number.isFinite(amount)||amount<Number(selectedAuction.min))return toast('La puja mínima es C$ '+selectedAuction.min);
  submit.disabled=true;submit.textContent='Enviando…';
  try{
-  const url=CONFIG.SUPABASE_URL.replace(/\\/$/,'')+'/rest/v1/rpc/place_bid';
+  const url=CONFIG.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/rpc/place_bid';
   const key=CONFIG.SUPABASE_ANON_KEY;
   if(!url||!key)throw new Error('El servicio de pujas no está configurado.');
   const response=await fetch(url,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_auction_id:selectedAuction.id,p_amount:amount,p_phone:phone,p_phone_consent:true})});
