@@ -124,7 +124,7 @@
  async function auctions(){
   const grid=$id('auction-grid'),empty=$id('auctions-empty');if(!grid||!empty)return;
   try{
-   const rows=await read('auctions',{select:'id,title,description,starting_price,current_bid,min_increment,ends_at,product_id,products(name,image_url,stock,active)',status:'eq.active',ends_at:'gt.'+new Date().toISOString(),order:'ends_at.asc'});
+   const rows=await read('auctions',{select:'*,products(name,image_url,stock,active)',status:'eq.active',ends_at:'gt.'+new Date().toISOString(),order:'ends_at.asc'});
    const available=(Array.isArray(rows)?rows:[]).filter(a=>!a.product_id||(a.products&&a.products.active&&Number(a.products.stock)>0));
    grid.innerHTML=available.map(a=>'<article class="auction-card">'+(a.products?.image_url?'<div class="product-media"><img src="'+esc(a.products.image_url)+'" alt="'+esc(a.products.name||a.title)+'"></div>':'<div class="auction-emoji">🔨</div>')+'<span class="pill">Puja gratuita</span><h3>'+esc(a.products?.name||a.title||'Subasta')+'</h3><p>'+esc(a.description||'')+'</p><div class="auction-price"><span>Oferta actual</span><strong>C$ '+Number(a.current_bid||a.starting_price||0).toLocaleString('es-NI')+'</strong></div><p>Cierre: '+new Date(a.ends_at).toLocaleString('es-NI')+'</p></article>').join('');
    empty.hidden=available.length>0;if(!available.length)empty.textContent='No hay subastas abiertas en este momento.';
