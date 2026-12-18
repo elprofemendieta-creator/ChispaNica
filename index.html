@@ -97,7 +97,7 @@
 <script>
 /* Cargador público independiente: mantiene tienda y subastas disponibles aunque app.js falle al iniciar. */
 (function(){
- const cfg=window.CHISPA_CONFIG||{},url=cfg.SUPABASE_URL,key=cfg.SUPABASE_ANON_KEY,wa=String(cfg.WHATSAPP_NUMBER||'').replace(/\\D/g,'');
+ const cfg=window.CHISPA_CONFIG||{},url=cfg.SUPABASE_URL,key=cfg.SUPABASE_ANON_KEY,wa=String(cfg.WHATSAPP_NUMBER||'').replace(/\D/g,'');
  const $id=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function read(table,params){
