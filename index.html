@@ -95,6 +95,46 @@
 <dialog id="product-dialog" class="modal product-dialog"><div class="modal-box"><button class="modal-close" id="close-product" aria-label="Cerrar">×</button><div id="product-detail-media" class="product-media"></div><span id="product-detail-category" class="section-kicker"></span><h2 id="product-detail-name"></h2><p id="product-detail-description"></p><div id="product-detail-price" class="price"></div><div class="cart-actions"><button id="detail-add-cart" class="btn btn-outline">🛍️ Preguntar / añadir al carrito</button><button id="detail-buy" class="btn btn-primary">Comprar este</button></div></div></dialog><dialog id="cart-dialog" class="modal cart-dialog"><div class="modal-box"><button class="modal-close" id="close-cart" aria-label="Cerrar">×</button><span class="section-kicker">TU SELECCIÓN</span><h2>🛒 Mi carrito</h2><div id="cart-items" class="cart-items"></div><p id="cart-total" class="price"></p><div class="cart-actions"><button id="continue-shopping" class="btn btn-outline">Seguir explorando</button><button id="ask-cart" class="btn btn-primary">Consultar por WhatsApp</button></div></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script><script src="app.js"></script>
 <script>
+/* Cargador público independiente: mantiene tienda y subastas disponibles aunque app.js falle al iniciar. */
+(function(){
+ const cfg=window.CHISPA_CONFIG||{},url=cfg.SUPABASE_URL,key=cfg.SUPABASE_ANON_KEY,wa=String(cfg.WHATSAPP_NUMBER||'').replace(/\\D/g,'');
+ const $id=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function read(table,params){
+  if(!url||!key)throw new Error('Falta la configuración pública de Supabase.');
+  const u=new URL('/rest/v1/'+table,url);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  const r=await fetch(u,{headers:{apikey:key,Accept:'application/json', 'Cache-Control':'no-cache'}});
+  const t=await r.text();if(!r.ok)throw new Error('Supabase '+r.status+': '+t.slice(0,220));return JSON.parse(t);
+ }
+ function showError(id,error){const el=$id(id);if(el){el.hidden=false;el.textContent='No se pudo cargar esta sección: '+error.message}}
+ async function products(){
+  const grid=$id('product-grid'),empty=$id('products-empty');if(!grid||!empty)return;
+  try{
+   const rows=await read('products',{select:'id,name,category,description,price,stock,image_url,active,created_at',active:'eq.true',stock:'gt.0',order:'created_at.desc'});
+   if(!Array.isArray(rows))throw new Error('Respuesta inesperada del catálogo.');
+   if(rows.length){
+    const cards=rows.map(p=>{const msg='Hola, estoy interesado en '+p.name+' en Chispa Nica. Precio: C$ '+Number(p.price||0).toLocaleString('es-NI')+'. ¿Está disponible?';const buy=wa?'https://wa.me/'+wa+'?text='+encodeURIComponent(msg):'#';
+     return '<article class="product-card"><div class="product-media">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'<span>📦</span>')+'</div><div class="product-body"><span class="section-kicker">'+esc(p.category||'Producto')+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.description||'Consulta disponibilidad y detalles.')+'</p><div class="price">C$ '+Number(p.price||0).toLocaleString('es-NI')+'</div><p>Disponibles: '+Number(p.stock||0)+'</p><div class="product-actions"><a class="btn btn-primary" href="'+buy+'" target="_blank" rel="noopener">Consultar por WhatsApp</a></div></div></article>';
+    }).join('');
+    grid.innerHTML=cards;empty.hidden=true;
+    const home=$id('home-product-grid'),homeEmpty=$id('home-products-empty');if(home){home.innerHTML=rows.slice(0,4).map(p=>'<article class="product-card"><div class="product-media">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'" loading="lazy">':'📦')+'</div><div class="product-body"><h3>'+esc(p.name)+'</h3><div class="price">C$ '+Number(p.price||0).toLocaleString('es-NI')+'</div></div></article>').join('');if(homeEmpty)homeEmpty.hidden=true}
+   }else{grid.innerHTML='';empty.hidden=false;empty.textContent='Hay conexión con la tienda, pero no hay productos publicados con existencias.'}
+  }catch(e){console.error('Cargador independiente de productos:',e);showError('products-empty',e)}
+ }
+ async function auctions(){
+  const grid=$id('auction-grid'),empty=$id('auctions-empty');if(!grid||!empty)return;
+  try{
+   const rows=await read('auctions',{select:'id,title,description,starting_price,current_bid,min_increment,ends_at,product_id,products(name,image_url,stock,active)',status:'eq.active',ends_at:'gt.'+new Date().toISOString(),order:'ends_at.asc'});
+   const available=(Array.isArray(rows)?rows:[]).filter(a=>!a.product_id||(a.products&&a.products.active&&Number(a.products.stock)>0));
+   grid.innerHTML=available.map(a=>'<article class="auction-card">'+(a.products?.image_url?'<div class="product-media"><img src="'+esc(a.products.image_url)+'" alt="'+esc(a.products.name||a.title)+'"></div>':'<div class="auction-emoji">🔨</div>')+'<span class="pill">Puja gratuita</span><h3>'+esc(a.products?.name||a.title||'Subasta')+'</h3><p>'+esc(a.description||'')+'</p><div class="auction-price"><span>Oferta actual</span><strong>C$ '+Number(a.current_bid||a.starting_price||0).toLocaleString('es-NI')+'</strong></div><p>Cierre: '+new Date(a.ends_at).toLocaleString('es-NI')+'</p></article>').join('');
+   empty.hidden=available.length>0;if(!available.length)empty.textContent='No hay subastas abiertas en este momento.';
+  }catch(e){console.error('Cargador independiente de subastas:',e);showError('auctions-empty',e)}
+ }
+ // Ejecuta después del inicio normal; no depende de sus funciones ni de su SDK.
+ setTimeout(()=>{products();auctions()},350);
+})();
+</script>
+<script>
 /* Enlaces directos desde administración al catálogo y las subastas. */
 (function(){
  function openPublicSection(){
