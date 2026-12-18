@@ -15,3 +15,13 @@
 #commercial-reset-dialog label{display:grid;gap:8px;font-weight:700;margin:16px 0}
 #commercial-reset-dialog input{width:100%;padding:12px;border:1px solid #cbd5d1;border-radius:9px;font:inherit}
 .admin-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* Admin data-management dialogs */
+dialog.admin-login[open]{display:block;position:fixed;inset:0;margin:auto;width:min(560px,calc(100% - 28px));max-width:560px;max-height:85vh;overflow:auto;z-index:10000}
+dialog.admin-login::backdrop{background:rgba(12,25,22,.72)}
+#data-management-dialog .admin-list{max-height:42vh;overflow:auto;border:1px solid #e0eee8;border-radius:12px;padding:10px}
+#data-management-dialog .checkline{display:flex!important;align-items:center;gap:10px;padding:9px 5px;border-bottom:1px solid #edf2ef}
+#data-management-dialog .checkline input{width:auto;flex:0 0 auto}
+#auction-edit-dialog form{display:grid;grid-template-columns:1fr;gap:10px}
+#auction-edit-dialog label{display:grid;gap:6px}
+#auction-edit-dialog input,#auction-edit-dialog textarea{width:100%;padding:11px;border:1px solid #cbd5d1;border-radius:9px;font:inherit}
