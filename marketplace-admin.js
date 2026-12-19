@@ -69,9 +69,48 @@ $('payment-form').addEventListener('submit',async e=>{
  finally{button.disabled=false}
 });
 
+
+async function loadDashboard(){
+ const [productsRes,auctionsRes,salesRes]=await Promise.all([
+  db.from('products').select('id',{count:'exact',head:true}).eq('active',true).gt('stock',0),
+  db.from('auctions').select('id',{count:'exact',head:true}).eq('status','active'),
+  db.from('sales').select('total')
+ ]);
+ const error=productsRes.error||auctionsRes.error||salesRes.error;
+ if(error){msg('market-kpi-msg','No se pudo cargar el resumen: '+error.message,'error');return}
+ const revenue=(salesRes.data||[]).reduce((n,s)=>n+Number(s.total||0),0);
+ $('market-kpis').innerHTML='<article><b>'+vendors.filter(v=>v.status==='active').length+'</b><span>Vendedores activos</span></article><article><b>'+Number(productsRes.count||0)+'</b><span>Productos públicos</span></article><article><b>'+Number(auctionsRes.count||0)+'</b><span>Subastas activas</span></article><article><b>C$ '+revenue.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span>Ventas acumuladas</span></article>';
+ msg('market-kpi-msg','Indicadores generales de la plataforma. Las ventas acumuladas son el total registrado, no utilidad neta.');
+}
+function fillCalendarVendors(){
+ const select=$('calendar-vendor'),old=select.value;
+ select.innerHTML='<option value="">Selecciona vendedor</option>'+vendors.map(v=>'<option value="'+safe(v.id)+'">'+safe(v.store_name||v.display_name)+'</option>').join('');
+ if(vendors.some(v=>v.id===old))select.value=old;
+}
+async function loadCalendar(){
+ const vendorId=$('calendar-vendor').value,year=Number($('calendar-year').value);
+ if(!vendorId||!Number.isInteger(year)||year<2020||year>2100){$('vendor-calendar').innerHTML='<div class="vendor-empty">Selecciona vendedor y año válido.</div>';return}
+ $('vendor-calendar').innerHTML='<div class="vendor-empty">Calculando meses cubiertos…</div>';
+ const {data,error}=await db.from('vendor_subscription_payments').select('period_start,months_paid,amount_received,paid_at,note').eq('vendor_id',vendorId);
+ if(error){$('vendor-calendar').innerHTML='<div class="vendor-empty">'+safe(error.message)+'</div>';return}
+ const paid=new Map();
+ (data||[]).forEach(p=>{
+  const [sy,sm]=String(p.period_start).slice(0,10).split('-').map(Number);
+  for(let i=0;i<Number(p.months_paid);i++){
+   const d=new Date(Date.UTC(sy,sm-1+i,1)),key=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');
+   if(!paid.has(key))paid.set(key,[]);paid.get(key).push(p);
+  }
+ });
+ const months=Array.from({length:12},(_,i)=>{const key=year+'-'+String(i+1).padStart(2,'0'),rows=paid.get(key)||[];return '<article class="vendor-card"><div><strong>'+safe(new Date(Date.UTC(year,i,1)).toLocaleDateString('es-NI',{month:'long',year:'numeric',timeZone:'UTC'}))+'</strong><p>'+(rows.length?'Cubierto por '+rows.length+' registro(s) de pago':'Sin pago registrado')+'</p></div><span class="vendor-status '+(rows.length?'active':'suspended')+'">'+(rows.length?'Pagado':'Pendiente')+'</span></article>'}).join('');
+ const annual=(data||[]).filter(p=>{const [sy,sm]=String(p.period_start).slice(0,10).split('-').map(Number);return sy<=year&&sy+Math.floor((sm-1+Number(p.months_paid)-1)/12)>=year});
+ $('vendor-calendar').innerHTML='<p><strong>'+Array.from({length:12},(_,i)=>paid.has(year+'-'+String(i+1).padStart(2,'0'))?1:0).reduce((a,b)=>a+b,0)+'/12 meses cubiertos en '+year+'</strong></p>'+months+'<h3>Registros de pago que abarcan este año</h3>'+(annual.map(p=>'<p>'+safe(p.period_start)+' · '+safe(p.months_paid)+' mes(es) · C$ '+Number(p.amount_received).toLocaleString('es-NI',{minimumFractionDigits:2})+' recibido(s) · '+safe(p.paid_at)+(p.note?' · '+safe(p.note):'')+'</p>').join('')||'<p>No hay pagos que cubran este año.</p>');
+}
+$('calendar-vendor').addEventListener('change',loadCalendar);
+$('calendar-year').addEventListener('change',loadCalendar);
+
 async function loadVendors(){
  $('vendor-list').innerHTML='<div class="vendor-empty">Cargando vendedores…</div>';msg('vendor-list-msg','');
- try{const r=await api('admin-list-vendors');vendors=Array.isArray(r.vendors)?r.vendors:[];render();await refreshPaymentVendors()}
+ try{const r=await api('admin-list-vendors');vendors=Array.isArray(r.vendors)?r.vendors:[];render();fillCalendarVendors();await loadDashboard();await refreshPaymentVendors();await loadCalendar()}
  catch(e){$('vendor-list').innerHTML='<div class="vendor-empty">No se pudo cargar la lista.</div>';msg('vendor-list-msg',e.message,'error')}
 }
 $('market-login-form').addEventListener('submit',async e=>{
