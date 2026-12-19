@@ -45,9 +45,9 @@ export default async function handler(request) {
   if (!corsOrigin) return json({ error: 'Origen no autorizado' }, 403);
   if (request.method !== 'POST') return json({ error: 'Método no permitido' }, 405, corsOrigin);
 
-  const supabaseUrl = (process.env.SUPABASE_URL || 'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/, '');
-  const anonKey = process.env.SUPABASE_ANON_KEY || '';
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.PRODUCTION_SUPABASE_URL || 'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/, '');
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.PRODUCTION_SUPABASE_ANON_KEY || '';
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY || '';
   if (!supabaseUrl || !anonKey || !serviceKey) {
     return json({ error: 'Falta configurar SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY en el servidor.' }, 503, corsOrigin);
   }
