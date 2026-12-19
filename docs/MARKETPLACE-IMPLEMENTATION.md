@@ -46,7 +46,7 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 8. La bitácora registra compras, ventas, ajustes, mermas y devoluciones; el panel del vendedor ya incluye formulario y consulta de historial. Pendiente: validar todos los movimientos, límites de stock y permisos en DEV.
 9. Revisar recuperación de cuenta/contraseña del vendedor, carga de imágenes y existencia/políticas del bucket de Storage.
 10. Revisar carrito multi-vendedor y proceso de pedido/checkout: el carrito actual todavía envía el mensaje al WhatsApp general, no al de cada vendedor. No debe habilitarse como checkout multitienda hasta corregir el enrutamiento.
-11. Completar reportes por período, pagos de suscripción con validación de solapamientos y estadísticas financieras más detalladas.
+11. La migración ya bloquea pagos de mensualidad que se solapen para una misma tienda, incluso ante inserciones concurrentes. Pendiente: validar en DEV y completar reportes por período y estadísticas financieras detalladas.
 12. Revisar asignación explícita de productos y subastas existentes del dueño, sin reasignar datos automáticamente.
 
 ## Seguridad y límites
