@@ -1,8 +1,18 @@
 const reply=(body,status,origin='')=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type'}});
+const isAllowedOrigin = (origin, allowed) => {
+  if (allowed.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === 'https:' && /^[a-f0-9]{24}--chispanica\\.netlify\\.app$/i.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+};
+
 export default async function handler(request){
  const origin=request.headers.get('origin')||'',site=(process.env.SITE_URL||'https://chispanica.netlify.app').replace(/\/$/,'');
  const allowed=new Set([site,'https://marketplace-foundation--chispanica.netlify.app','http://localhost:8888','http://127.0.0.1:8888','http://localhost:5500','http://127.0.0.1:5500']);
- if(!allowed.has(origin))return reply({error:'Origen no autorizado'},403);
+ if(!isAllowedOrigin(origin,allowed))return reply({error:'Origen no autorizado'},403);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type','access-control-max-age':'600'}});
  if(request.method!=='POST')return reply({error:'Método no permitido'},405,origin);
  const url=(process.env.SUPABASE_URL||'').replace(/\/$/,''),anon=process.env.SUPABASE_ANON_KEY||'',service=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
