@@ -31,7 +31,7 @@ function render(){
  $('vendor-list').innerHTML=vendors.map(v=>{
  const date=v.joined_at?new Date(v.joined_at).toLocaleDateString('es-NI',{year:'numeric',month:'short',day:'numeric'}):'—';
  const label=v.status==='active'?'Activo':'Suspendido';
- return '<article class="vendor-card"><div><h3>'+safe(v.store_name||v.display_name)+'</h3><p><strong>Responsable:</strong> '+safe(v.display_name)+'</p><p><strong>Correo:</strong> '+safe(v.email||'No disponible')+' · <strong>WhatsApp:</strong> '+safe(v.whatsapp)+'</p><p><strong>Ingreso:</strong> '+safe(date)+'</p><span class="vendor-status '+(v.status==='active'?'active':'suspended')+'">'+label+'</span></div><div class="vendor-actions"><button class="btn '+(v.status==='active'?'btn-danger':'btn-primary')+'" data-vendor-id="'+safe(v.id)+'" data-next-status="'+(v.status==='active'?'suspended':'active')+'">'+(v.status==='active'?'Suspender':'Reactivar')+'</button><button class="btn btn-outline" data-delete-vendor-id="'+safe(v.id)+'">Eliminar vendedor</button></div></article>';
+ return '<article class="vendor-card"><div><h3>'+safe(v.store_name||v.display_name)+'</h3><p><strong>Responsable:</strong> '+safe(v.display_name)+'</p><p><strong>Correo:</strong> '+safe(v.email||'No disponible')+' · <strong>WhatsApp:</strong> '+safe(v.whatsapp)+'</p><p><strong>Ingreso:</strong> '+safe(date)+'</p><span class="vendor-status '+(v.status==='active'?'active':'suspended')+'">'+label+'</span></div><div class="vendor-actions"><button class="btn btn-outline" data-recovery-vendor-id="'+safe(v.id)+'">Recuperar contraseña</button><button class="btn '+(v.status==='active'?'btn-danger':'btn-primary')+'" data-vendor-id="'+safe(v.id)+'" data-next-status="'+(v.status==='active'?'suspended':'active')+'">'+(v.status==='active'?'Suspender':'Reactivar')+'</button><button class="btn btn-outline" data-delete-vendor-id="'+safe(v.id)+'">Eliminar vendedor</button></div></article>';
  }).join('')||'<div class="vendor-empty">Todavía no hay vendedores registrados. Puedes crear el primero desde el formulario.</div>';
 }
 
@@ -126,7 +126,9 @@ $('vendor-form').addEventListener('submit',async e=>{
  catch(err){msg('vendor-form-msg',err.message,'error')}
  finally{button.disabled=false;button.textContent='Crear vendedor'}
 });
-$('vendor-list').addEventListener('click',async e=>{
+ $('vendor-list').addEventListener('click',async e=>{
+ const recovery=e.target.closest('[data-recovery-vendor-id]');
+ if(recovery){const v=vendors.find(x=>x.id===recovery.dataset.recoveryVendorId);if(!v)return;if(!confirm('Generar un enlace temporal para restablecer la contraseña de '+(v.email||v.display_name)+'?'))return;recovery.disabled=true;recovery.textContent='Generando…';try{const result=await api('admin-vendor-recovery','POST',{vendor_id:v.id});window.prompt('Copia y comparte este enlace privado con '+(result.email||v.email)+'. No lo publiques:',result.action_link);msg('vendor-list-msg','Enlace temporal generado. Comparte el enlace directamente con el vendedor.','ok')}catch(err){msg('vendor-list-msg',err.message,'error')}finally{recovery.disabled=false;recovery.textContent='Recuperar contraseña'}return}
  const del=e.target.closest('[data-delete-vendor-id]');
  if(del){
   const v=vendors.find(x=>x.id===del.dataset.deleteVendorId);if(!v)return;
