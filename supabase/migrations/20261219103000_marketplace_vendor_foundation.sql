@@ -42,6 +42,7 @@ grant select, insert, update, delete on public.vendor_subscription_payments to a
 revoke all on public.vendor_subscription_payments from anon;
 
 alter table public.products add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.products add column if not exists active_before_suspension boolean;
 alter table public.auctions add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
 alter table public.purchases add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
 alter table public.credit_customers add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
@@ -315,3 +316,48 @@ drop trigger if exists products_block_suspended_republish on public.products;
 create trigger products_block_suspended_republish
 before update of active on public.products
 for each row execute function public.prevent_suspended_vendor_republish();
+
+
+-- Suspender/reactivar de forma atómica. La función solo puede invocarse
+-- desde una función de servidor que ya verificó al dueño administrador.
+create or replace function public.marketplace_set_vendor_status(p_vendor_id uuid, p_status text)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    raise exception 'Operación reservada al servidor administrativo';
+  end if;
+  if p_status not in ('active', 'suspended') then
+    raise exception 'Estado de vendedor inválido';
+  end if;
+  if not exists (select 1 from public.vendors where id = p_vendor_id) then
+    raise exception 'Vendedor no encontrado';
+  end if;
+
+  if p_status = 'suspended' then
+    update public.products
+       set active_before_suspension = active,
+           active = false,
+           updated_at = now()
+     where vendor_id = p_vendor_id;
+    update public.vendors
+       set status = 'suspended', updated_at = now()
+     where id = p_vendor_id;
+  else
+    update public.vendors
+       set status = 'active', updated_at = now()
+     where id = p_vendor_id;
+    update public.products
+       set active = coalesce(active_before_suspension, false),
+           active_before_suspension = null,
+           updated_at = now()
+     where vendor_id = p_vendor_id;
+  end if;
+end
+$$;
+
+revoke all on function public.marketplace_set_vendor_status(uuid, text) from public, anon, authenticated;
+grant execute on function public.marketplace_set_vendor_status(uuid, text) to service_role;
