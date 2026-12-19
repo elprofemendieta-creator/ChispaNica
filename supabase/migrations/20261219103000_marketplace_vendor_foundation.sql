@@ -208,3 +208,33 @@ with check (exists (
 -- No se asignan automáticamente los productos ni subastas existentes:
 -- permanecerán como publicaciones del dueño (vendor_id NULL) hasta una
 -- asignación explícita y verificada en la etapa de migración de datos.
+
+
+-- Un vendedor suspendido puede editar u ocultar sus publicaciones, pero no
+-- volver a publicar un producto mientras siga suspendido. La visibilidad
+-- pública también exige que la tienda esté activa.
+create or replace function public.prevent_suspended_vendor_republish()
+returns trigger
+language plpgsql
+security invoker
+set search_path = pg_catalog, public
+as $$
+begin
+  if not public.is_admin()
+     and new.vendor_id is not null
+     and new.active = true
+     and old.active = false
+     and exists (
+       select 1 from public.vendors v
+       where v.id = new.vendor_id and v.status = 'suspended'
+     ) then
+    raise exception 'Tu tienda está suspendida. No puedes volver a publicar productos hasta que el dueño la reactive.';
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists products_block_suspended_republish on public.products;
+create trigger products_block_suspended_republish
+before update of active on public.products
+for each row execute function public.prevent_suspended_vendor_republish();
