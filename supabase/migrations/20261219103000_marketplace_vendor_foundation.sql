@@ -300,13 +300,18 @@ as $$
 begin
   if not public.is_admin()
      and new.vendor_id is not null
-     and new.active = true
-     and old.active = false
      and exists (
        select 1 from public.vendors v
        where v.id = new.vendor_id and v.status = 'suspended'
      ) then
-    raise exception 'Tu tienda está suspendida. No puedes volver a publicar productos hasta que el dueño la reactive.';
+    if new.active = true and old.active = false then
+      raise exception 'Tu tienda está suspendida. No puedes volver a publicar productos hasta que el dueño la reactive.';
+    end if;
+    -- Si el vendedor decide ocultar un producto durante la suspensión,
+    -- conservar esa decisión para que la reactivación no lo publique otra vez.
+    if new.active = false then
+      new.active_before_suspension := false;
+    end if;
   end if;
   return new;
 end
