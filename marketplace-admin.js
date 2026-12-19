@@ -28,9 +28,17 @@ async function show(){
 }
 async function token(){const r=await db.auth.getSession();session=r.data.session;if(!session||session.user.app_metadata?.role!=='admin')throw Error('Tu sesión administrativa venció. Vuelve a entrar.');return session.access_token}
 async function api(path,method='GET',body){
- const t=await token(),r=await fetch('/.netlify/functions/'+path,{method,headers:{authorization:'Bearer '+t,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const t=await token();let r;
+ try{
+  r=await fetch('/.netlify/functions/'+path,{method,headers:{authorization:'Bearer '+t,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ }catch{
+  throw Error('No se pudo conectar con Netlify Functions. Mini Web solo sirve archivos estáticos; para administrar vendedores ejecuta este proyecto con «npx netlify dev» y abre http://localhost:8888.');
+ }
  const data=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(data.error||'No se pudo completar la solicitud ('+r.status+').');
+ if(!r.ok){
+  if(r.status===404)throw Error('No se encontró la función administrativa. Estás usando un servidor estático (Mini Web); ejecuta «npx netlify dev» y abre http://localhost:8888.');
+  throw Error(data.error||'No se pudo completar la solicitud ('+r.status+').');
+ }
  return data;
 }
 function render(){
