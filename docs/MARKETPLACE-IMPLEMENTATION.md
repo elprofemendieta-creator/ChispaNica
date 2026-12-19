@@ -94,3 +94,18 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó `20261219195000_marketplace_owner_credit_compatibility.sql`: conserva la unicidad de teléfonos de clientes del catálogo propio del dueño y adapta su RPC de ventas a crédito al nuevo índice parcial, sin impedir que el mismo cliente compre a distintos vendedores.
 
 - Se amplió el trigger de suspensión para vigilar también `active_before_suspension`. Un vendedor suspendido no puede manipular directamente la marca interna que determina qué publicaciones se restauran al reactivar la tienda.
+
+
+## Entorno de desarrollo Nica (19/12/2026)
+- Proyecto Supabase DEV: `Nica` (`damdotasxzmqcpdqqnsv`), restaurado y en estado `ACTIVE_HEALTHY`.
+- Organización Supabase en plan Free; no se habilitaron funciones ni servicios de pago.
+- Se limpió el contenido anterior del proyecto DEV: tabla heredada `lugares`, sus 6 registros y 2 cuentas Auth previas. No se tocó el proyecto de producción `vrfdvythxysbhugrermx`.
+- Se aplicó el esquema base y las migraciones de inventario, ventas, crédito y marketplace. La tabla heredada `lugares` y su función `incrementar_visitas` quedaron fuera del entorno nuevo.
+- Se aplicaron las migraciones de marketplace hasta `marketplace_public_rls_function_scope` y `marketplace_foreign_key_indexes`.
+- La primera prueba detectó que la protección de inventario intentaba leer `products.cost_price`, columna que ya no existe porque el costo vive en `product_costs`. Se corrigió la migración para proteger por separado el stock de `products` y el costo de `product_costs`; la versión corregida se aplicó correctamente en Nica.
+- Se separaron las políticas públicas `anon` y `authenticated` para que `current_vendor_id()` no sea ejecutable por visitantes anónimos. Los vendedores autenticados siguen pudiendo consultar sus propios registros.
+- Se añadieron índices para las claves foráneas y se eliminó el índice duplicado de `wallets.user_id`.
+- Verificación estructural realizada: 19 tablas públicas con RLS habilitado; funciones RPC requeridas presentes; bucket público `product-media` creado; políticas de Storage de vendedor por carpeta UUID presentes; tablas comerciales vacías.
+- Asesores Supabase: sin alertas de salud ni claves foráneas sin índice. Persisten avisos de múltiples políticas permisivas (separación intencional entre dueño y vendedor) y funciones SECURITY DEFINER que validan rol/propiedad en su interior. Los avisos de índices no usados son normales antes de tener tráfico y datos de prueba.
+- Aún no se han creado cuentas de prueba ni se han ejecutado pruebas de inicio de sesión, dos vendedores, compras, ventas, pujas, suspensión/reactivación o recuperación de contraseña. Para ello falta provisionar la cuenta administradora DEV y sus credenciales de acceso.
+- No se ha desplegado Netlify ni se han ejecutado migraciones en producción.
