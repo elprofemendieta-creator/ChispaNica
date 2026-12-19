@@ -4,8 +4,7 @@
    Las claves publishable son públicas; nunca incluir service_role ni claves secretas aquí. */
 const host = window.location.hostname.toLowerCase();
 const isMarketplaceTest =
-  host === 'marketplace-foundation--chispanica.netlify.app' ||
-  /^[a-f0-9]{24}--chispanica\.netlify\.app$/i.test(host);
+  host === 'marketplace-foundation--chispanica.netlify.app';
 
 window.CHISPA_CONFIG = isMarketplaceTest
   ? {
