@@ -15,7 +15,7 @@ export default async function handler(request){
  if(!isAllowedOrigin(origin,allowed))return reply({error:'Origen no autorizado'},403);
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'access-control-allow-origin':origin,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type','access-control-max-age':'600'}});
  if(request.method!=='POST')return reply({error:'Método no permitido'},405,origin);
- const url=(process.env.SUPABASE_URL||'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/,''),anon=process.env.SUPABASE_ANON_KEY || '',service=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
+ const url=(process.env.SUPABASE_URL||process.env.PRODUCTION_SUPABASE_URL||'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/,''),anon=process.env.SUPABASE_ANON_KEY || process.env.PRODUCTION_SUPABASE_ANON_KEY || '',service=process.env.SUPABASE_SERVICE_ROLE_KEY||process.env.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY||'';
  if(!url||!anon||!service)return reply({error:'Faltan variables de Supabase en Netlify.'},503,origin);
  const auth=request.headers.get('authorization')||'',token=auth.startsWith('Bearer ')?auth.slice(7).trim():'';
  if(!token)return reply({error:'Inicia sesión como dueño administrador.'},401,origin);
