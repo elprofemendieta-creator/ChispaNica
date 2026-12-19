@@ -82,3 +82,5 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó `20261219191500_marketplace_seller_storage.sql` y se ajustó la ruta de carga de imágenes para usar el UUID de la tienda como primera carpeta. Las políticas de Storage limitan inserción, actualización y eliminación de archivos a la carpeta del propio vendedor; la lectura pública del bucket se mantiene para mostrar imágenes del catálogo. Falta probarlo en DEV con dos vendedores.
 
 - Se agregó `20261219193000_marketplace_auction_product_ownership.sql`: las políticas RLS ahora verifican que el producto asociado a una subasta pertenezca al mismo vendedor. Esto protege también las solicitudes manipuladas fuera del formulario.
+
+- Se agregó `20261219194000_marketplace_protect_inventory_writes.sql`: vendedores no pueden insertar productos con stock/costo inicial manipulados ni cambiar existencias o costos mediante llamadas directas. Las variaciones pasan por las RPC de compra, venta y ajustes que registran la bitácora. Pendiente validar el comportamiento de triggers bajo el propietario real de las funciones en DEV.
