@@ -59,6 +59,10 @@
 <label>Cantidad de meses<input id="payment-months" type="number" min="1" max="36" value="1" required></label>
 <label>Monto recibido (C$)<input id="payment-amount" type="number" min="0" step="0.01" required></label>
 <label>Fecha de pago<input id="payment-date" type="date" required></label>
+<label>Concepto<input id="payment-concept" type="text" maxlength="120" value="Mensualidad de tienda" required></label>
+<label>Forma de pago<select id="payment-method" required><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="deposit">Depósito</option><option value="card">Tarjeta</option><option value="other">Otro</option></select></label>
+<label>Referencia / comprobante n.º (opcional)<input id="payment-reference" type="text" maxlength="120"></label>
+<label>Enlace del comprobante (opcional)<input id="payment-proof" type="url" maxlength="1000" placeholder="https://..."></label>
 <label class="wide">Nota / descuento (opcional)<textarea id="payment-note" rows="2" maxlength="500"></textarea></label>
 <div class="wide vendor-actions"><button id="payment-submit" class="btn btn-primary">Guardar pago</button></div>
 </form>
