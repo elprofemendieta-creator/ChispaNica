@@ -16,6 +16,31 @@ create table if not exists public.vendors (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.vendor_subscription_payments (
+  id uuid primary key default gen_random_uuid(),
+  vendor_id uuid not null references public.vendors(id) on delete cascade,
+  period_start date not null,
+  months_paid integer not null check (months_paid between 1 and 36),
+  amount_received numeric(12,2) not null check (amount_received >= 0),
+  paid_at date not null default current_date,
+  note text,
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  constraint vendor_payment_period_starts_month check (extract(day from period_start) = 1)
+);
+
+create index if not exists vendor_subscription_payments_vendor_period_idx
+  on public.vendor_subscription_payments(vendor_id, period_start desc);
+
+alter table public.vendor_subscription_payments enable row level security;
+drop policy if exists vendor_subscription_payments_owner_all on public.vendor_subscription_payments;
+create policy vendor_subscription_payments_owner_all
+on public.vendor_subscription_payments for all to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+grant select, insert, update, delete on public.vendor_subscription_payments to authenticated;
+revoke all on public.vendor_subscription_payments from anon;
+
 alter table public.products add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
 alter table public.auctions add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
 alter table public.purchases add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
