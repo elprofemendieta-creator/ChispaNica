@@ -9,6 +9,16 @@ const reply = (body, status, origin) => new Response(JSON.stringify(body), {
   }
 });
 
+const isAllowedOrigin = (origin, allowed) => {
+  if (allowed.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === 'https:' && /^[a-f0-9]{24}--chispanica\.netlify\.app$/i.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+};
+
 export default async function handler(request) {
   const origin = request.headers.get('origin') || '';
   const site = (process.env.SITE_URL || 'https://chispanica.netlify.app').replace(/\/$/, '');
