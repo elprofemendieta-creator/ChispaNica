@@ -5,6 +5,33 @@
 -- Fecha acordada de pago para ventas a crédito (no existía en el esquema comercial original).
 alter table public.sales add column if not exists due_date date;
 
+-- Bitácora de inventario: cada compra y venta deja un movimiento trazable.
+create table if not exists public.inventory_movements (
+ id uuid primary key default gen_random_uuid(),
+ vendor_id uuid not null references public.vendors(id) on delete cascade,
+ product_id uuid not null references public.products(id) on delete cascade,
+ movement_type text not null check (movement_type in ('purchase','sale','adjustment','merma','return')),
+ quantity_delta integer not null check (quantity_delta <> 0),
+ unit_cost numeric(12,2) not null default 0 check (unit_cost >= 0),
+ reference_id uuid,
+ notes text,
+ created_by uuid not null references auth.users(id),
+ created_at timestamptz not null default now()
+);
+create index if not exists inventory_movements_vendor_created_idx
+ on public.inventory_movements(vendor_id, created_at desc);
+create index if not exists inventory_movements_product_created_idx
+ on public.inventory_movements(product_id, created_at desc);
+alter table public.inventory_movements enable row level security;
+drop policy if exists inventory_movements_owner_all on public.inventory_movements;
+create policy inventory_movements_owner_all on public.inventory_movements
+ for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists inventory_movements_seller_read on public.inventory_movements;
+create policy inventory_movements_seller_read on public.inventory_movements
+ for select to authenticated using (vendor_id = (select public.current_vendor_id()));
+grant select, insert, update, delete on public.inventory_movements to authenticated;
+revoke all on public.inventory_movements from anon;
+
 -- Un mismo teléfono puede ser cliente de distintas tiendas.
 drop index if exists public.credit_customers_phone_uidx;
 create unique index if not exists credit_customers_vendor_phone_uidx
@@ -29,6 +56,8 @@ begin
  values(v_vendor,total_value,nullif(trim(p_notes),''),auth.uid()) returning id into v_purchase;
  insert into public.purchase_items(purchase_id,product_id,quantity,unit_cost,subtotal)
  values(v_purchase,p.id,p_quantity,p_unit_cost,total_value);
+ insert into public.inventory_movements(vendor_id,product_id,movement_type,quantity_delta,unit_cost,reference_id,notes,created_by)
+ values(v_vendor,p.id,'purchase',p_quantity,p_unit_cost,v_purchase,nullif(trim(p_notes),''),auth.uid());
  insert into public.product_costs(product_id,cost_price,updated_at)
  values(p.id,case when p.stock=0 then p_unit_cost else ((p.stock*old_cost)+(p_quantity*p_unit_cost))/(p.stock+p_quantity) end,now())
  on conflict(product_id) do update set cost_price=excluded.cost_price,updated_at=now();
@@ -69,6 +98,8 @@ begin
  returning id into sid;
  insert into public.sale_items(sale_id,product_id,product_name,quantity,unit_cost,unit_price,subtotal,profit)
  values(sid,p.id,p.name,p_quantity,item_cost,p_unit_price,total_value,profit_value);
+ insert into public.inventory_movements(vendor_id,product_id,movement_type,quantity_delta,unit_cost,reference_id,created_by)
+ values(v_vendor,p.id,'sale',-p_quantity,item_cost,sid,auth.uid());
  update public.products set stock=stock-p_quantity,updated_at=now() where id=p.id;
  if cid is not null then update public.credit_customers set balance=balance+due,updated_at=now() where id=cid; end if;
  return jsonb_build_object('sale_id',sid,'total',total_value,'profit',profit_value,'balance_due',due,'new_stock',p.stock-p_quantity);
