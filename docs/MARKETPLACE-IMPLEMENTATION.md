@@ -43,7 +43,7 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 5. Validar el panel comercial del vendedor con datos reales de prueba: compras, costo promedio, ventas, stock, crédito, abonos y ganancias. La interfaz y las RPC ya están programadas, pero aún no probadas.
 6. Probar filtros públicos por tienda y confirmar que la identidad comercial de vendedores suspendidos se muestra únicamente mientras tengan subastas activas vigentes. El filtro y la política ya están programados.
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
-8. Completar movimientos de inventario auditables para ajustes/mermas/devoluciones, y validar el historial de existencias; hoy las compras y ventas actualizan stock transaccionalmente.
+8. La bitácora de inventario ya registra automáticamente compras y ventas y el panel del vendedor muestra el historial. Pendiente: interfaz/RPC seguras para ajustes, mermas y devoluciones, además de validar la bitácora en DEV.
 9. Revisar recuperación de cuenta/contraseña del vendedor, carga de imágenes y existencia/políticas del bucket de Storage.
 10. Revisar carrito multi-vendedor y proceso de pedido/checkout: el carrito actual todavía envía el mensaje al WhatsApp general, no al de cada vendedor. No debe habilitarse como checkout multitienda hasta corregir el enrutamiento.
 11. Completar reportes por período, pagos de suscripción con validación de solapamientos y estadísticas financieras más detalladas.
