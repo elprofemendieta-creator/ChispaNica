@@ -37,18 +37,19 @@ async function loadSales(){
 }
 
 async function loadCommerce(){
- const [costRes,customerRes,paymentRes]=await Promise.all([
+ const [costRes,customerRes,paymentRes,purchaseRes]=await Promise.all([
   db.from('product_costs').select('product_id,cost_price'),
   db.from('credit_customers').select('id,name,phone,balance').eq('vendor_id',vendor.id).order('name'),
   db.from('credit_payments').select('amount,note,created_at,credit_customers(name)').eq('vendor_id',vendor.id).order('created_at',{ascending:false}).limit(40),
   db.from('purchases').select('id,total,notes,created_at,purchase_items(quantity,unit_cost,products(name))').eq('vendor_id',vendor.id).order('created_at',{ascending:false}).limit(30)
  ]);
- if(costRes.error)throw costRes.error;if(customerRes.error)throw customerRes.error;if(paymentRes.error)throw paymentRes.error;if(arguments.length===0){}
- const purchaseRes=arguments;\n const costs=Object.fromEntries((costRes.data||[]).map(x=>[x.product_id,Number(x.cost_price||0)]));
+ if(costRes.error)throw costRes.error;if(customerRes.error)throw customerRes.error;if(paymentRes.error)throw paymentRes.error;if(purchaseRes.error)throw purchaseRes.error;
+ const costs=Object.fromEntries((costRes.data||[]).map(x=>[x.product_id,Number(x.cost_price||0)]));
  const opts=products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · stock '+p.stock+'</option>').join('');
  $('seller-buy-product').innerHTML=opts||'<option value="">Sin productos</option>';
  $('seller-sale-product').innerHTML=products.filter(p=>p.stock>0).map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · stock '+p.stock+'</option>').join('')||'<option value="">Sin existencias</option>';
  $('seller-inventory-list').innerHTML=products.map(p=>'<article class="seller-row"><div><strong>'+esc(p.name)+'</strong><p>Existencias: '+p.stock+' · Costo promedio: '+money(costs[p.id]||0)+' · Precio: '+money(p.price)+'</p></div></article>').join('')||'Sin productos';
+ $('seller-purchase-history').innerHTML=(purchaseRes.data||[]).map(p=>'<article class="seller-row"><div><strong>'+money(p.total)+' · Compra</strong><p>'+new Date(p.created_at).toLocaleString('es-NI')+' · '+esc(p.notes||'Sin nota')+'</p><p>'+((p.purchase_items||[]).map(i=>esc(i.products?.name||'Producto')+' × '+i.quantity+' a '+money(i.unit_cost)).join(', '))+'</p></div></article>').join('')||'Sin compras registradas';
  const customers=customerRes.data||[];
  $('seller-credit-list').innerHTML=customers.map(c=>'<article class="seller-row"><div><strong>'+esc(c.name)+'</strong><p>'+esc(c.phone)+' · Saldo pendiente: '+money(c.balance)+'</p></div></article>').join('')||'No tienes clientes con crédito';
  $('seller-pay-customer').innerHTML=customers.map(c=>'<option value="'+c.id+'">'+esc(c.name)+' · '+money(c.balance)+'</option>').join('');
