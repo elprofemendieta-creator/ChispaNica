@@ -11,7 +11,7 @@ const json = (body, status = 200, origin = '') => new Response(JSON.stringify(bo
 
 const allowedOrigins = () => {
   const configured = (process.env.SITE_URL || 'https://chispanica.netlify.app').replace(/\/$/, '');
-  return new Set([configured, 'http://localhost:8888', 'http://127.0.0.1:8888', 'http://localhost:5500', 'http://127.0.0.1:5500']);
+  return new Set([configured, 'https://marketplace-foundation--chispanica.netlify.app', 'http://localhost:8888', 'http://127.0.0.1:8888', 'http://localhost:5500', 'http://127.0.0.1:5500']);
 };
 
 export default async function handler(request) {
