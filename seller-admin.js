@@ -14,7 +14,7 @@ async function openPanel(){
  $('seller-subtitle').textContent=vendor.display_name+' · WhatsApp '+vendor.whatsapp;
  const suspended=vendor.status!=='active';$('seller-suspended-note').hidden=!suspended;
  $('seller-product-save').disabled=false;$('seller-product-save').textContent=suspended?'Guardar cambios de producto':'Guardar producto';$('seller-auction-save').disabled=suspended;
- await Promise.all([loadProducts(),loadAuctions(),loadSales(),loadCommerce()]);
+ await loadProducts();await Promise.all([loadAuctions(),loadSales(),loadCommerce()]);
 }
 async function upload(file){if(!file)return null;if(file.size>8*1024*1024)throw Error('La imagen no puede superar 8 MB.');if(!file.type.startsWith('image/'))throw Error('Selecciona un archivo de imagen.');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path='images/'+crypto.randomUUID()+'.'+ext;const {error}=await db.storage.from('product-media').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return db.storage.from('product-media').getPublicUrl(path).data.publicUrl}
 async function loadProducts(){
