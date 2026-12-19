@@ -47,8 +47,20 @@ function render(){
  $('vendor-list').innerHTML=vendors.map(v=>{
  const date=v.joined_at?new Date(v.joined_at).toLocaleDateString('es-NI',{year:'numeric',month:'short',day:'numeric'}):'—';
  const label=v.status==='active'?'Activo':'Suspendido';
- return '<article class="vendor-card"><div><h3>'+safe(v.store_name||v.display_name)+'</h3><p><strong>Responsable:</strong> '+safe(v.display_name)+'</p><p><strong>Correo:</strong> '+safe(v.email||'No disponible')+' · <strong>WhatsApp:</strong> '+safe(v.whatsapp)+'</p><p><strong>Ingreso:</strong> '+safe(date)+'</p><span class="vendor-status '+(v.status==='active'?'active':'suspended')+'">'+label+'</span></div><div class="vendor-actions"><button class="btn btn-outline" data-recovery-vendor-id="'+safe(v.id)+'">Recuperar contraseña</button><button class="btn '+(v.status==='active'?'btn-danger':'btn-primary')+'" data-vendor-id="'+safe(v.id)+'" data-next-status="'+(v.status==='active'?'suspended':'active')+'">'+(v.status==='active'?'Suspender':'Reactivar')+'</button><button class="btn btn-outline" data-delete-vendor-id="'+safe(v.id)+'">Eliminar vendedor</button></div></article>';
+ return '<article class="vendor-card"><div><h3>'+safe(v.store_name||v.display_name)+'</h3><p><strong>Responsable:</strong> '+safe(v.display_name)+'</p><p><strong>Correo:</strong> '+safe(v.email||'No disponible')+' · <strong>WhatsApp:</strong> '+safe(v.whatsapp)+'</p><p><strong>Ingreso:</strong> '+safe(date)+'</p><span class="vendor-status '+(v.status==='active'?'active':'suspended')+'">'+label+'</span></div><div class="vendor-actions"><button class="btn btn-outline" data-vendor-catalog-id="'+safe(v.id)+'">Ver catálogo</button><button class="btn btn-outline" data-recovery-vendor-id="'+safe(v.id)+'">Recuperar contraseña</button><button class="btn '+(v.status==='active'?'btn-danger':'btn-primary')+'" data-vendor-id="'+safe(v.id)+'" data-next-status="'+(v.status==='active'?'suspended':'active')+'">'+(v.status==='active'?'Suspender':'Reactivar')+'</button><button class="btn btn-outline" data-delete-vendor-id="'+safe(v.id)+'">Eliminar vendedor</button></div><div class="vendor-products-preview" data-vendor-products-container="'+safe(v.id)+'" style="grid-column:1/-1" hidden></div></article>';
  }).join('')||'<div class="vendor-empty">Todavía no hay vendedores registrados. Puedes crear el primero desde el formulario.</div>';
+}
+
+async function showVendorCatalog(vendorId,button){
+ const box=document.querySelector('[data-vendor-products-container="'+CSS.escape(vendorId)+'"]');
+ if(!box)return;
+ if(!box.hidden){box.hidden=true;button.textContent='Ver catálogo';return}
+ box.hidden=false;box.innerHTML='<div class="vendor-empty">Cargando productos del vendedor…</div>';button.textContent='Ocultar catálogo';
+ try{
+  const {data,error}=await db.from('products').select('id,name,category,description,price,stock,image_url,active,created_at').eq('vendor_id',vendorId).order('created_at',{ascending:false});
+  if(error)throw error;
+  box.innerHTML=(data||[]).map(p=>'<article class="vendor-card" style="grid-template-columns:1fr auto;margin-top:10px"><div style="display:flex;gap:12px;align-items:center">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:9px">':'<span>📦</span>')+'<div><strong>'+safe(p.name)+'</strong><p>'+safe(p.category)+' · C$ '+Number(p.price).toLocaleString('es-NI')+' · Stock '+p.stock+'</p><p>'+safe(p.description||'')+'</p><span class="vendor-status '+(p.active?'active':'suspended')+'">'+(p.active?'Publicado':'Oculto')+'</span></div></div><button class="btn '+(p.active?'btn-danger':'btn-primary')+'" data-owner-product-toggle="'+safe(p.id)+'" data-next-active="'+(!p.active)+'">'+(p.active?'Ocultar artículo':'Publicar artículo')+'</button></article>').join('')||'<div class="vendor-empty">Este vendedor todavía no tiene productos.</div>';
+ }catch(error){box.innerHTML='<div class="vendor-empty">No se pudo cargar el catálogo: '+safe(error.message)+'</div>'}
 }
 
 async function refreshPaymentVendors(){
@@ -150,6 +162,10 @@ $('vendor-form').addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent='Crear vendedor'}
 });
  $('vendor-list').addEventListener('click',async e=>{
+ const catalog=e.target.closest('[data-vendor-catalog-id]');
+ if(catalog){await showVendorCatalog(catalog.dataset.vendorCatalogId,catalog);return}
+ const productToggle=e.target.closest('[data-owner-product-toggle]');
+ if(productToggle){productToggle.disabled=true;try{const {error}=await db.from('products').update({active:productToggle.dataset.nextActive==='true',updated_at:new Date().toISOString()}).eq('id',productToggle.dataset.ownerProductToggle);if(error)throw error;const vCard=productToggle.closest('.vendor-card');const catalogButton=vCard?.querySelector('[data-vendor-catalog-id]');if(catalogButton)await showVendorCatalog(catalogButton.dataset.vendorCatalogId,catalogButton);msg('vendor-list-msg','Estado del artículo actualizado.','ok')}catch(error){msg('vendor-list-msg',error.message,'error');productToggle.disabled=false}return}
  const recovery=e.target.closest('[data-recovery-vendor-id]');
  if(recovery){const v=vendors.find(x=>x.id===recovery.dataset.recoveryVendorId);if(!v)return;if(!confirm('Generar un enlace temporal para restablecer la contraseña de '+(v.email||v.display_name)+'?'))return;recovery.disabled=true;recovery.textContent='Generando…';try{const result=await api('admin-vendor-recovery','POST',{vendor_id:v.id});window.prompt('Copia y comparte este enlace privado con '+(result.email||v.email)+'. No lo publiques:',result.action_link);msg('vendor-list-msg','Enlace temporal generado. Comparte el enlace directamente con el vendedor.','ok')}catch(err){msg('vendor-list-msg',err.message,'error')}finally{recovery.disabled=false;recovery.textContent='Recuperar contraseña'}return}
  const del=e.target.closest('[data-delete-vendor-id]');
