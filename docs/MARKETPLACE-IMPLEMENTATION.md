@@ -1,30 +1,37 @@
 # Marketplace Chispa Nica — avance de implementación
 
-## Estado de esta entrega
-Se incorpora un primer borrador SQL de estructura multi-vendedor en `supabase/marketplace-foundation.sql`. Es un archivo de revisión, no se ejecutó contra Supabase.
+## Fuente de cambios
+La base de la etapa 1 está en `supabase/migrations/20261219103000_marketplace_vendor_foundation.sql`. Se mantiene un solo archivo de migración para evitar dos definiciones distintas de vendedores y columnas.
 
-## Incluido
-- Tabla de vendedores vinculada a una cuenta de Supabase Auth.
-- Perfil comercial básico: nombre, tienda, descripción, logo y WhatsApp.
+## Incluido en el borrador de migración
+- Tabla `vendors` vinculada a una cuenta de Supabase Auth.
+- Perfil comercial: nombre del vendedor, nombre de tienda, WhatsApp, descripción y logo.
 - Estado manual activo/suspendido y fecha de ingreso.
-- Historial de pagos de mensualidad con cantidad de meses, monto recibido, fecha y nota.
-- Relación de productos, subastas y pujas con el vendedor.
-- Políticas RLS iniciales para que el vendedor consulte sus propios productos, subastas y pujas.
-- Protección adicional para que productos de vendedores suspendidos no aparezcan en el catálogo público.
-- Las subastas activas se mantienen públicas aunque el vendedor sea suspendido.
+- Relación de productos, subastas, compras, ventas y clientes/abonos a un vendedor.
+- Políticas RLS iniciales para separar los datos comerciales entre vendedores.
+- El dueño conserva acceso administrativo global.
+- El vendedor no recibe política para eliminar productos ni subastas.
+- Los productos de una tienda suspendida dejan de estar disponibles al público.
+- Las subastas activas continúan visibles para que puedan terminar aunque la tienda sea suspendida.
 
-## No activar todavía
-El script no es una migración final. Antes de ejecutarlo hay que:
-1. Confirmar el esquema real de ventas, compras, inventario, clientes, costos y pagos.
-2. Resolver el traspaso de los productos y subastas actuales al propietario administrador verificado.
-3. Completar la protección de suspensión para impedir publicar/crear mientras permita editar.
-4. Añadir políticas y relaciones para ventas, compras, inventario y datos financieros.
-5. Probar con cuentas separadas de dueño, vendedor A, vendedor B y comprador en Supabase de desarrollo.
+## Estado real: todavía no está listo para ejecutar
+No se ha aplicado esta migración a Supabase ni se ha modificado la base de producción. Tampoco se ha conectado todavía un panel de vendedor.
 
-## Próximos archivos
-- `seller-admin.html` y su JavaScript: panel de vendedor aislado.
-- Panel general del dueño: alta, suspensión/reactivación, pagos y eliminación de vendedores.
-- Netlify Functions: operaciones privilegiadas de Auth y administración; la clave service role permanecerá solo en variables secretas del servidor.
+Antes de ejecutar hay que completar y verificar:
+1. Confirmar que todas las tablas comerciales mencionadas existen en la base objetivo y que sus nombres/columnas coinciden con el esquema real.
+2. Activar RLS explícitamente en todas las tablas comerciales y sus tablas de detalle.
+3. Añadir aislamiento de pujas por vendedor. La migración actual aún no incorpora `vendor_id` en `bids`.
+4. Proteger costos e inventario para que un vendedor solo vea datos vinculados a sus productos.
+5. Impedir que un vendedor suspendido cree publicaciones/subastas o vuelva a publicar productos; debe poder editar publicaciones existentes sin reactivarlas.
+6. Definir la asignación segura de productos y subastas actuales al dueño administrador, sin asumir un UUID.
+7. Añadir la lógica de reactivación que restaure únicamente los productos que estaban publicados antes de suspender la tienda.
+8. Probar RLS con dueño, vendedor A, vendedor B y comprador en un proyecto Supabase de desarrollo.
 
-## Regla de seguridad
-No se debe usar el proyecto Supabase de producción para probar esta primera migración. No se debe incluir ninguna clave service role en archivos del navegador.
+## Siguientes piezas de programación
+- Funciones de servidor Netlify para crear vendedores en Auth, cambiar/restablecer contraseñas, suspender/reactivar, registrar mensualidades y eliminar completamente un vendedor.
+- Panel general del dueño para administrar vendedores y pagos.
+- `seller-admin.html` y sus scripts para la administración aislada de cada vendedor.
+- Actualización del catálogo para usar el WhatsApp y la identidad comercial del vendedor correspondiente.
+
+## Seguridad
+La clave `service_role` debe permanecer únicamente en variables secretas del servidor. No se debe probar la migración en producción ni introducir credenciales en el navegador.
