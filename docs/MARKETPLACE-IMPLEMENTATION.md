@@ -109,3 +109,8 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Asesores Supabase: sin alertas de salud ni claves foráneas sin índice. Persisten avisos de múltiples políticas permisivas (separación intencional entre dueño y vendedor) y funciones SECURITY DEFINER que validan rol/propiedad en su interior. Los avisos de índices no usados son normales antes de tener tráfico y datos de prueba.
 - Aún no se han creado cuentas de prueba ni se han ejecutado pruebas de inicio de sesión, dos vendedores, compras, ventas, pujas, suspensión/reactivación o recuperación de contraseña. Para ello falta provisionar la cuenta administradora DEV y sus credenciales de acceso.
 - No se ha desplegado Netlify ni se han ejecutado migraciones en producción.
+
+- La configuración `config.js` de esta rama ahora apunta a Nica y usa su clave publishable; `main` sigue apuntando a producción.
+- Se agregó `scripts/create-dev-owner.mjs` y `docs/DEV-SETUP.md` para crear/promover el dueño DEV localmente sin exponer la clave service_role ni subirla al repositorio.
+- El proyecto Nica registra 15 migraciones aplicadas, está saludable y continúa sin usuarios ni datos de negocio. El catálogo público anónimo fue consultado correctamente y `anon` ya no tiene permiso de ejecutar `current_vendor_id()`.
+- Comparación GitHub al cierre: `marketplace-foundation` está 117 commits adelante y 0 detrás de `main`. No se ha fusionado ni desplegado.
