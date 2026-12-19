@@ -44,7 +44,23 @@ export default async function handler(request) {
     });
     const rows = await result.json().catch(() => ({}));
     if (!result.ok) return response({ error: rows.message || rows.details || 'No se pudo consultar la lista de vendedores.' }, 500, origin);
-    return response({ vendors: rows }, 200, origin);
+
+    // Email is kept in Supabase Auth, not duplicated in the public vendor profile.
+    // Retrieve it server-side so only the authenticated owner endpoint can see it.
+    const authUsersResponse = await fetch(url + '/auth/v1/admin/users?per_page=1000', {
+      headers: { apikey: service, authorization: 'Bearer ' + service }
+    });
+    const authUsers = await authUsersResponse.json().catch(() => ({}));
+    if (!authUsersResponse.ok) {
+      return response({ error: authUsers.msg || authUsers.message || 'No se pudieron consultar los correos de acceso.' }, 500, origin);
+    }
+    const users = Array.isArray(authUsers.users) ? authUsers.users : [];
+    const emailById = new Map(users.map(user => [user.id, user.email || '']));
+    const enriched = (Array.isArray(rows) ? rows : []).map(vendor => ({
+      ...vendor,
+      email: emailById.get(vendor.user_id) || ''
+    }));
+    return response({ vendors: enriched }, 200, origin);
   } catch (error) {
     return response({ error: error?.message || 'Error interno al consultar vendedores.' }, 500, origin);
   }
