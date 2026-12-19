@@ -34,9 +34,9 @@ export default async function handler(request) {
   }
   if (request.method !== 'GET') return response({ error: 'Método no permitido' }, 405, origin);
 
-  const url = (process.env.SUPABASE_URL || 'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/, '');
-  const anon = process.env.SUPABASE_ANON_KEY || '';
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const url = (process.env.SUPABASE_URL || process.env.PRODUCTION_SUPABASE_URL || 'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/, '');
+  const anon = process.env.SUPABASE_ANON_KEY || process.env.PRODUCTION_SUPABASE_ANON_KEY || '';
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY || '';
   if (!url || !anon || !service) return response({ error: 'Faltan variables secretas de Supabase en Netlify.' }, 503, origin);
 
   const auth = request.headers.get('authorization') || '';
