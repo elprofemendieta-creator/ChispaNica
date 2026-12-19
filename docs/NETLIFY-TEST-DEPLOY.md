@@ -8,6 +8,8 @@ The marketplace foundation is developed and validated on the `marketplace-founda
 - Do not merge this branch into `main` until the marketplace acceptance tests pass.
 - The `marketplace-foundation` branch uses the Nica Supabase development project.
 - Nica environment variables must remain assigned to the branch-deploy context; do not assign them to production.
+- `SUPABASE_ANON_KEY` is the public publishable client key and must not be marked as a secret because it is intentionally present in `config.js`.
+- `SUPABASE_SERVICE_ROLE_KEY` is privileged and must remain secret.
 - Confirm the latest deployment context is `branch-deploy` before testing server-side seller administration.
 
 ## Branch preview
