@@ -5,6 +5,7 @@ let db=null, session=null, vendors=[];
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(id,text,type='')=>{const el=$(id);el.textContent=text;el.className='market-msg '+type};
 async function init(){
+ $('calendar-year').value=String(new Date().getFullYear());
  if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY||!window.supabase){$('market-login-msg').textContent='No se pudo inicializar Supabase. Revisa config.js y la conexión.';return false}
  db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
  const r=await db.auth.getSession();session=r.data.session;
