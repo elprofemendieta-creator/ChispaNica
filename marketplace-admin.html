@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#dff7ef"><title>Gestión de vendedores | Chispa Nica</title>
+<link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.market-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.market-head h1{margin:4px 0}.market-note{background:#fff8e8;border:1px solid #f1dfb4;border-radius:14px;padding:13px 16px;color:#6b5527;margin-bottom:18px}
+.vendor-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vendor-form label{display:grid;gap:6px;font-weight:800}.vendor-form input,.vendor-form textarea{width:100%;padding:12px;border:1px solid #cfe2da;border-radius:11px;font:inherit}
+.vendor-form .wide{grid-column:1/-1}.vendor-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.vendor-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1px solid #deebe5;border-radius:16px;background:#fff}
+.vendor-card h3{margin:0 0 5px}.vendor-card p{margin:4px 0;color:#687c73}.vendor-status{display:inline-block;border-radius:30px;padding:5px 10px;font-size:.78rem;font-weight:900}
+.vendor-status.active{background:#dcf7e9;color:#13734e}.vendor-status.suspended{background:#ffe6e2;color:#a52d25}
+.market-msg{min-height:24px;margin:12px 0;color:#536b60}.market-msg.error{color:#b42318}.market-msg.ok{color:#147452}
+.vendor-empty{padding:24px;text-align:center;color:#71847d;border:1px dashed #cbded4;border-radius:14px}
+@media(max-width:650px){.vendor-form{grid-template-columns:1fr}.vendor-form .wide{grid-column:auto}.vendor-card{grid-template-columns:1fr}.vendor-actions>*{flex:1}}
+</style>
+</head>
+<body class="admin-body">
+<header class="admin-top"><a class="brand" href="index.html">⚡ Chispa Nica</a><span>Administración general · Vendedores</span><a href="admin.html">← Administración principal</a><a href="index.html">Ver tienda</a></header>
+<main class="admin-wrap">
+<section id="market-login" class="admin-login">
+<h1>🔐 Acceso del dueño</h1><p>Esta sección es exclusiva para la cuenta administradora.</p>
+<form id="market-login-form"><label>Correo<input id="market-email" type="email" autocomplete="username" required></label><label>Contraseña<input id="market-password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary">Entrar</button></form>
+<p id="market-login-msg" class="admin-msg" aria-live="polite"></p>
+</section>
+<section id="market-app" hidden>
+<div class="market-head"><div><span class="section-kicker">CENTRO DE CONTROL</span><h1>🏪 Gestión de vendedores</h1><p>Registra vendedores y administra su estado comercial.</p></div><button id="market-logout" class="btn btn-outline">Cerrar sesión</button></div>
+<div class="market-note">La cuenta y su contraseña se crean de forma segura en el servidor. La contraseña no se guarda ni vuelve a mostrarse en este panel. Comparte las credenciales directamente con el vendedor.</div>
+<section class="admin-panel">
+<h2>➕ Registrar nuevo vendedor</h2>
+<form id="vendor-form" class="vendor-form">
+<label>Nombre del vendedor<input id="v-name" maxlength="100" required></label>
+<label>Correo de acceso<input id="v-email" type="email" maxlength="254" autocomplete="off" required></label>
+<label>Contraseña inicial (mínimo 10 caracteres)<input id="v-password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>
+<label>WhatsApp con código de país<input id="v-whatsapp" placeholder="50588889999" required></label>
+<label>Nombre de la tienda (opcional)<input id="v-store" maxlength="120"></label>
+<label>Logo HTTPS (opcional)<input id="v-logo" type="url" placeholder="https://..."></label>
+<label class="wide">Descripción de la tienda (opcional)<textarea id="v-description" rows="3" maxlength="1000"></textarea></label>
+<div class="wide vendor-actions"><button id="v-submit" class="btn btn-primary">Crear vendedor</button><button type="reset" class="btn btn-outline">Limpiar formulario</button></div>
+</form><p id="vendor-form-msg" class="market-msg" aria-live="polite"></p>
+</section>
+<section class="admin-panel">
+<div class="market-head"><div><h2>👥 Vendedores registrados</h2><p>La suspensión no elimina la cuenta ni sus datos.</p></div><button id="vendor-refresh" class="btn btn-outline">↻ Actualizar lista</button></div>
+<div id="vendor-summary" class="admin-stats"></div><div id="vendor-list" class="admin-list"><div class="vendor-empty">Cargando vendedores…</div></div>
+<p id="vendor-list-msg" class="market-msg" aria-live="polite"></p>
+</section>
+</section>
+</main>
+<script src="config.js"></script><script src="marketplace-admin.js?v=foundation-ui-20261219a"></script>
+</body></html>
