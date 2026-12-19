@@ -127,6 +127,19 @@ $('vendor-form').addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent='Crear vendedor'}
 });
 $('vendor-list').addEventListener('click',async e=>{
+ const del=e.target.closest('[data-delete-vendor-id]');
+ if(del){
+  const v=vendors.find(x=>x.id===del.dataset.deleteVendorId);if(!v)return;
+  const name=String(v.store_name||v.display_name||'').trim();
+  if(!confirm('ATENCIÓN: se eliminarán permanentemente la tienda, su cuenta de acceso, productos, subastas, pujas, compras, ventas, clientes de crédito, abonos e historial de mensualidades. Esta acción no se puede deshacer.'))return;
+  const typed=prompt('Para confirmar, escribe exactamente el nombre de la tienda: '+name);
+  if(typed===null)return;
+  if(typed.trim()!==name){msg('vendor-list-msg','El nombre no coincide. No se eliminó nada.','error');return}
+  del.disabled=true;del.textContent='Eliminando…';
+  try{const result=await api('admin-delete-vendor','POST',{vendor_id:v.id,confirm_name:typed.trim()});msg('vendor-list-msg',result.message||'Vendedor eliminado.','ok');await loadVendors()}
+  catch(err){msg('vendor-list-msg',err.message,'error');del.disabled=false;del.textContent='Eliminar vendedor'}
+  return;
+ }
  const b=e.target.closest('[data-vendor-id]');if(!b)return;
  const id=b.dataset.vendorId,next=b.dataset.nextStatus,v=vendors.find(x=>x.id===id);
  const action=next==='suspended'?'suspender':'reactivar';
