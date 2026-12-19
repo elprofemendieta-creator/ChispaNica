@@ -32,6 +32,39 @@ create table if not exists public.vendor_subscription_payments (
 create index if not exists vendor_subscription_payments_vendor_period_idx
   on public.vendor_subscription_payments(vendor_id, period_start desc);
 
+-- Evita registrar dos veces meses ya cubiertos para la misma tienda.
+-- El bloqueo de la fila del vendedor serializa pagos concurrentes.
+create or replace function public.prevent_vendor_subscription_overlap()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $
+declare v_end date;
+begin
+  perform 1 from public.vendors where id = new.vendor_id for update;
+  if not found then raise exception 'Tienda no encontrada'; end if;
+  v_end := (new.period_start + make_interval(months => new.months_paid))::date;
+  if exists (
+    select 1
+    from public.vendor_subscription_payments p
+    where p.vendor_id = new.vendor_id
+      and p.id <> new.id
+      and daterange(p.period_start,
+          (p.period_start + make_interval(months => p.months_paid))::date, '[)')
+          && daterange(new.period_start, v_end, '[)')
+  ) then
+    raise exception 'Este pago se solapa con meses que ya están cubiertos para esta tienda.';
+  end if;
+  return new;
+end
+$;
+
+drop trigger if exists vendor_subscription_no_overlap on public.vendor_subscription_payments;
+create trigger vendor_subscription_no_overlap
+before insert or update of vendor_id, period_start, months_paid
+on public.vendor_subscription_payments
+for each row execute function public.prevent_vendor_subscription_overlap();
+
 alter table public.vendor_subscription_payments enable row level security;
 drop policy if exists vendor_subscription_payments_owner_all on public.vendor_subscription_payments;
 create policy vendor_subscription_payments_owner_all
