@@ -6,6 +6,7 @@ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const msg=(id,text,type='')=>{const el=$(id);el.textContent=text;el.className='market-msg '+type};
 async function init(){
  $('calendar-year').value=String(new Date().getFullYear());
+ const today=new Date().toISOString().slice(0,10);$('report-from').value=today.slice(0,4)+'-01-01';$('report-to').value=today;
  if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY||!window.supabase){$('market-login-msg').textContent='No se pudo inicializar Supabase. Revisa config.js y la conexión.';return false}
  db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
  const r=await db.auth.getSession();session=r.data.session;
@@ -72,16 +73,23 @@ $('payment-form').addEventListener('submit',async e=>{
 
 
 async function loadDashboard(){
- const [productsRes,auctionsRes,salesRes]=await Promise.all([
+ const from=$('report-from').value,to=$('report-to').value;
+ if(from&&to&&from>to){msg('market-kpi-msg','La fecha inicial no puede ser posterior a la fecha final.','error');return}
+ const [productsRes,auctionsRes]=await Promise.all([
   db.from('products').select('id',{count:'exact',head:true}).eq('active',true).gt('stock',0),
-  db.from('auctions').select('id',{count:'exact',head:true}).eq('status','active'),
-  db.from('sales').select('total')
+  db.from('auctions').select('id',{count:'exact',head:true}).eq('status','active')
  ]);
+ let salesQuery=db.from('sales').select('total,cost_total,profit_total,created_at');
+ if(from)salesQuery=salesQuery.gte('created_at',from+'T00:00:00');
+ if(to)salesQuery=salesQuery.lt('created_at',new Date(new Date(to+'T00:00:00').getTime()+86400000).toISOString());
+ const salesRes=await salesQuery;
  const error=productsRes.error||auctionsRes.error||salesRes.error;
  if(error){msg('market-kpi-msg','No se pudo cargar el resumen: '+error.message,'error');return}
- const revenue=(salesRes.data||[]).reduce((n,s)=>n+Number(s.total||0),0);
- $('market-kpis').innerHTML='<article><b>'+vendors.filter(v=>v.status==='active').length+'</b><span>Vendedores activos</span></article><article><b>'+Number(productsRes.count||0)+'</b><span>Productos públicos</span></article><article><b>'+Number(auctionsRes.count||0)+'</b><span>Subastas activas</span></article><article><b>C$ '+revenue.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span>Ventas acumuladas</span></article>';
- msg('market-kpi-msg','Indicadores generales de la plataforma. Las ventas acumuladas son el total registrado, no utilidad neta.');
+ const rows=salesRes.data||[];
+ const total=rows.reduce((n,s)=>n+Number(s.total||0),0),cost=rows.reduce((n,s)=>n+Number(s.cost_total||0),0),profit=rows.reduce((n,s)=>n+Number(s.profit_total||0),0);
+ $('market-kpis').innerHTML='<article><b>'+vendors.filter(v=>v.status==='active').length+'</b><span>Vendedores activos</span></article><article><b>'+Number(productsRes.count||0)+'</b><span>Productos públicos</span></article><article><b>'+Number(auctionsRes.count||0)+'</b><span>Subastas activas</span></article><article><b>C$ '+total.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span>Ventas del período</span></article>';
+ const period=(from||'Inicio')+' al '+(to||'Hoy');
+ msg('market-kpi-msg','Período: '+period+'. '+rows.length+' ventas · Costos: C$ '+cost.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+' · Ganancia bruta registrada: C$ '+profit.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'. Los indicadores de vendedores, productos y subastas muestran el estado actual.');
 }
 function fillCalendarVendors(){
  const select=$('calendar-vendor'),old=select.value;
@@ -150,6 +158,7 @@ $('vendor-form').addEventListener('submit',async e=>{
  try{await api('admin-set-vendor-status','POST',{vendor_id:id,status:next});msg('vendor-list-msg','Estado actualizado correctamente.','ok');await loadVendors()}
  catch(err){msg('vendor-list-msg',err.message,'error');b.disabled=false;b.textContent=next==='suspended'?'Suspender':'Reactivar'}
 });
+$('report-refresh').addEventListener('click',loadDashboard);
 $('vendor-refresh').addEventListener('click',loadVendors);
 $('market-logout').addEventListener('click',async()=>{if(db)await db.auth.signOut();session=null;$('market-app').hidden=true;$('market-login').hidden=false});
 init().catch(e=>$('market-login-msg').textContent=e.message);
