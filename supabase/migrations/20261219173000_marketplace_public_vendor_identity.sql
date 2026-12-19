@@ -2,7 +2,7 @@
 -- Solo se concedieron columnas comerciales públicas en la migración base.
 drop policy if exists vendors_public_active on public.vendors;
 create policy vendors_public_active on public.vendors
-for select to anon
+for select to anon, authenticated
 using (
  status='active'
  or exists (
