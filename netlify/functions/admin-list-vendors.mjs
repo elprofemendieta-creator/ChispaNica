@@ -1,0 +1,53 @@
+const response = (body, status, origin) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'access-control-allow-origin': origin,
+    'access-control-allow-methods': 'GET, OPTIONS',
+    'access-control-allow-headers': 'authorization, content-type'
+  }
+});
+
+export default async function handler(request) {
+  const origin = request.headers.get('origin') || '';
+  const site = (process.env.SITE_URL || 'https://chispanica.netlify.app').replace(/\/$/, '');
+  const allowed = new Set([site, 'http://localhost:8888', 'http://127.0.0.1:8888', 'http://localhost:5500', 'http://127.0.0.1:5500']);
+  if (!allowed.has(origin)) return response({ error: 'Origen no autorizado' }, 403, '');
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: {
+      'access-control-allow-origin': origin,
+      'access-control-allow-methods': 'GET, OPTIONS',
+      'access-control-allow-headers': 'authorization, content-type',
+      'access-control-max-age': '600'
+    }});
+  }
+  if (request.method !== 'GET') return response({ error: 'Método no permitido' }, 405, origin);
+
+  const url = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+  const anon = process.env.SUPABASE_ANON_KEY || '';
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!url || !anon || !service) return response({ error: 'Faltan variables secretas de Supabase en Netlify.' }, 503, origin);
+
+  const auth = request.headers.get('authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token) return response({ error: 'Inicia sesión como administrador.' }, 401, origin);
+
+  try {
+    const check = await fetch(url + '/auth/v1/user', { headers: { apikey: anon, authorization: 'Bearer ' + token } });
+    const user = await check.json().catch(() => ({}));
+    if (!check.ok || !user.id) return response({ error: 'Sesión inválida o vencida.' }, 401, origin);
+    if (user.app_metadata?.role !== 'admin') return response({ error: 'No tienes permisos para consultar vendedores.' }, 403, origin);
+
+    const result = await fetch(url + '/rest/v1/vendors?select=id,user_id,display_name,store_name,whatsapp,description,logo_url,status,joined_at,created_at,updated_at&order=joined_at.desc', {
+      headers: { apikey: service, authorization: 'Bearer ' + service }
+    });
+    const rows = await result.json().catch(() => ({}));
+    if (!result.ok) return response({ error: rows.message || rows.details || 'No se pudo consultar la lista de vendedores.' }, 500, origin);
+    return response({ vendors: rows }, 200, origin);
+  } catch (error) {
+    return response({ error: error?.message || 'Error interno al consultar vendedores.' }, 500, origin);
+  }
+}
+
+export const config = { path: '/.netlify/functions/admin-list-vendors' };
