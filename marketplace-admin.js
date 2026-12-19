@@ -141,7 +141,7 @@ $('vendor-form').addEventListener('submit',async e=>{
  if(del){
   const v=vendors.find(x=>x.id===del.dataset.deleteVendorId);if(!v)return;
   const name=String(v.store_name||v.display_name||'').trim();
-  if(!confirm('ATENCIÓN: se eliminarán permanentemente la tienda, su cuenta de acceso, productos, subastas, pujas, compras, ventas, clientes de crédito, abonos e historial de mensualidades. Esta acción no se puede deshacer.'))return;
+  if(!confirm('ATENCIÓN: se eliminarán permanentemente la tienda y sus datos comerciales. La cuenta de acceso también se eliminará solo si no conserva pujas, adjudicaciones u otras referencias en operaciones ajenas. Si existen, el sistema cancelará toda la eliminación para proteger el historial de compradores y otras tiendas. Esta acción no se puede deshacer.'))return;
   const typed=prompt('Para confirmar, escribe exactamente el nombre de la tienda: '+name);
   if(typed===null)return;
   if(typed.trim()!==name){msg('vendor-list-msg','El nombre no coincide. No se eliminó nada.','error');return}
