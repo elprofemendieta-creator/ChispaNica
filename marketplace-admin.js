@@ -33,9 +33,45 @@ function render(){
  return '<article class="vendor-card"><div><h3>'+safe(v.store_name||v.display_name)+'</h3><p><strong>Responsable:</strong> '+safe(v.display_name)+'</p><p><strong>Correo:</strong> '+safe(v.email||'No disponible')+' · <strong>WhatsApp:</strong> '+safe(v.whatsapp)+'</p><p><strong>Ingreso:</strong> '+safe(date)+'</p><span class="vendor-status '+(v.status==='active'?'active':'suspended')+'">'+label+'</span></div><div class="vendor-actions"><button class="btn '+(v.status==='active'?'btn-danger':'btn-primary')+'" data-vendor-id="'+safe(v.id)+'" data-next-status="'+(v.status==='active'?'suspended':'active')+'">'+(v.status==='active'?'Suspender':'Reactivar')+'</button></div></article>';
  }).join('')||'<div class="vendor-empty">Todavía no hay vendedores registrados. Puedes crear el primero desde el formulario.</div>';
 }
+
+async function refreshPaymentVendors(){
+ const select=$('payment-vendor'),old=select.value;
+ select.innerHTML='<option value="">Selecciona vendedor</option>'+vendors.map(v=>'<option value="'+safe(v.id)+'">'+safe(v.store_name||v.display_name)+'</option>').join('');
+ if(vendors.some(v=>v.id===old))select.value=old;
+ if(select.value)await loadPayments();else $('payment-history').innerHTML='<div class="vendor-empty">Selecciona un vendedor para consultar su historial.</div>';
+}
+function monthLabel(value){const d=new Date(value+'T12:00:00');return d.toLocaleDateString('es-NI',{month:'long',year:'numeric'})}
+function monthEnd(start,count){const [y,m]=start.split('-').map(Number);const d=new Date(y,m-1+count,0);return d.toLocaleDateString('es-NI',{month:'long',year:'numeric'})}
+async function loadPayments(){
+ const vendorId=$('payment-vendor').value;if(!vendorId)return;
+ $('payment-history').innerHTML='<div class="vendor-empty">Cargando historial…</div>';
+ try{
+  const {data,error}=await db.from('vendor_subscription_payments').select('id,period_start,months_paid,amount_received,paid_at,note').eq('vendor_id',vendorId).order('period_start',{ascending:false});
+  if(error)throw error;
+  $('payment-history').innerHTML=(data||[]).map(p=>{
+   const start=String(p.period_start).slice(0,7),end=monthEnd(start,Number(p.months_paid));
+   return '<article class="vendor-card"><div><strong>'+safe(monthLabel(start))+'</strong><p>Cubre '+safe(p.months_paid)+' mes(es), hasta '+safe(end)+'</p><p><strong>Recibido:</strong> C$ '+Number(p.amount_received).toLocaleString('es-NI',{minimumFractionDigits:2})+' · <strong>Fecha:</strong> '+safe(p.paid_at)+'</p>'+(p.note?'<p>'+safe(p.note)+'</p>':'')+'</div></article>';
+  }).join('')||'<div class="vendor-empty">Este vendedor todavía no tiene pagos registrados.</div>';
+ }catch(e){$('payment-history').innerHTML='<div class="vendor-empty">No se pudo leer el historial.</div>';msg('payment-msg',e.message,'error')}
+}
+$('payment-vendor').addEventListener('change',loadPayments);
+$('payment-form').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('payment-submit');button.disabled=true;msg('payment-msg','Guardando pago…');
+ try{
+  const vendorId=$('payment-vendor').value,period=$('payment-period').value;
+  if(!vendorId||!/^\\d{4}-\\d{2}$/.test(period))throw Error('Selecciona vendedor y primer mes cubierto.');
+  const t=await token();
+  const {data:{user},error:userError}=await db.auth.getUser(t);if(userError||!user)throw Error('No se pudo validar la sesión del dueño.');
+  const row={vendor_id:vendorId,period_start:period+'-01',months_paid:Number($('payment-months').value),amount_received:Number($('payment-amount').value),paid_at:$('payment-date').value, note:$('payment-note').value.trim()||null,created_by:user.id};
+  const {error}=await db.from('vendor_subscription_payments').insert(row);if(error)throw error;
+  msg('payment-msg','Pago registrado correctamente.','ok');$('payment-note').value='';await loadPayments();
+ }catch(err){msg('payment-msg',err.message,'error')}
+ finally{button.disabled=false}
+});
+
 async function loadVendors(){
  $('vendor-list').innerHTML='<div class="vendor-empty">Cargando vendedores…</div>';msg('vendor-list-msg','');
- try{const r=await api('admin-list-vendors');vendors=Array.isArray(r.vendors)?r.vendors:[];render()}
+ try{const r=await api('admin-list-vendors');vendors=Array.isArray(r.vendors)?r.vendors:[];render();await refreshPaymentVendors()}
  catch(e){$('vendor-list').innerHTML='<div class="vendor-empty">No se pudo cargar la lista.</div>';msg('vendor-list-msg',e.message,'error')}
 }
 $('market-login-form').addEventListener('submit',async e=>{
