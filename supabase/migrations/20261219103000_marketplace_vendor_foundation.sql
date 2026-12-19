@@ -92,6 +92,14 @@ using (public.is_admin())
 with check (public.is_admin());
 grant select, insert, update, delete on public.vendors to authenticated;
 revoke all on public.vendors from anon;
+-- Datos comerciales mínimos que se muestran públicamente junto a productos.
+-- La política limita la lectura pública a tiendas activas.
+grant select (id, display_name, store_name, whatsapp, description, logo_url, status)
+on public.vendors to anon;
+drop policy if exists vendors_public_active on public.vendors;
+create policy vendors_public_active on public.vendors
+for select to anon
+using (status = 'active');
 
 -- Productos: dueño conserva control total; vendedor solo administra los suyos.
 drop policy if exists products_public_read_active on public.products;
