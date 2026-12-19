@@ -38,7 +38,7 @@ create or replace function public.prevent_vendor_subscription_overlap()
 returns trigger
 language plpgsql
 set search_path = pg_catalog, public
-as $
+as $$
 declare v_end date;
 begin
   perform 1 from public.vendors where id = new.vendor_id for update;
