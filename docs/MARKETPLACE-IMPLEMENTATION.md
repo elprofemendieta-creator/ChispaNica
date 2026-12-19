@@ -50,6 +50,12 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 11. La migración bloquea pagos de mensualidad que se solapen y el panel del dueño ya ofrece informe de ventas, costos y ganancia bruta por rango de fechas. Pendiente: validar en DEV, mejorar reportes descargables y análisis de tendencias.
 12. Revisar asignación explícita de productos y subastas existentes del dueño, sin reasignar datos automáticamente.
 
+## Preparación de pruebas DEV (19/12/2026)
+- Se añadió `supabase/tests/marketplace-preflight.sql`, un diagnóstico de solo lectura para revisar tablas, columnas multi-vendedor, RLS, RPC, políticas de Storage e índices antes y después de aplicar migraciones.
+- Se añadió `docs/MARKETPLACE-TEST-PLAN.md` con las etapas de prueba para dueño, vendedor A, vendedor B y comprador, incluyendo aislamiento, inventario, ventas, crédito, subastas, suspensión, mensualidades, recuperación y eliminación.
+- Ambos documentos están preparados para un entorno DEV. El diagnóstico SQL no escribe ni modifica datos.
+- La política de infraestructura queda limitada a opciones gratuitas: Supabase Auth/Database/RLS/Storage dentro de los límites del plan gratuito y Netlify Functions convencionales dentro de las cuotas gratuitas. No se agregan Netlify AI Gateway, Blobs, Database, Agent Runner, funciones premium ni servicios con cobro obligatorio. Si una cuota gratuita se agota, se detiene la operación y se revisa una alternativa antes de generar cargos.
+
 ## Seguridad y límites
 - No se ha ejecutado SQL en el proyecto de producción.
 - `admin.html` solo recibió un enlace hacia el nuevo panel; `admin.js` y `admin-inventory.js` permanecen intactos.
