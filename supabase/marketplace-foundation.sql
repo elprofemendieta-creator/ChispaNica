@@ -77,7 +77,7 @@ $$;
 revoke all on function public.current_marketplace_vendor_id() from public, anon;
 revoke all on function public.marketplace_vendor_is_active(uuid) from public, anon;
 grant execute on function public.current_marketplace_vendor_id() to authenticated;
-grant execute on function public.marketplace_vendor_is_active(uuid) to authenticated;
+grant execute on function public.marketplace_vendor_is_active(uuid) to anon, authenticated;
 
 alter table public.marketplace_vendors enable row level security;
 alter table public.vendor_subscription_payments enable row level security;
@@ -139,6 +139,27 @@ create policy auctions_vendor_update_own
 on public.auctions for update to authenticated
 using (vendor_id = (select public.current_marketplace_vendor_id()))
 with check (vendor_id = (select public.current_marketplace_vendor_id()));
+
+-- Derive bid ownership from the auction itself; never trust a client-supplied
+-- vendor_id. This keeps the seller's bid view complete and isolated.
+create or replace function public.marketplace_set_bid_vendor()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  select a.vendor_id into new.vendor_id
+  from public.auctions a
+  where a.id = new.auction_id;
+  return new;
+end
+$;
+revoke all on function public.marketplace_set_bid_vendor() from public, anon, authenticated;
+drop trigger if exists marketplace_set_bid_vendor on public.bids;
+create trigger marketplace_set_bid_vendor
+before insert or update of auction_id on public.bids
+for each row execute function public.marketplace_set_bid_vendor();
 
 -- Bids stay private: the owner admin and the vendor that owns the auction
 -- may read them. Buyers do not receive a direct SELECT policy.
