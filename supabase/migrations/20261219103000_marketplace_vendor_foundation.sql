@@ -109,7 +109,7 @@ $$;
 
 revoke all on function public.current_vendor_id() from public, anon;
 revoke all on function public.is_active_vendor() from public, anon;
-grant execute on function public.current_vendor_id() to anon, authenticated;
+grant execute on function public.current_vendor_id() to authenticated;
 grant execute on function public.is_active_vendor() to authenticated;
 
 alter table public.vendors enable row level security;
@@ -136,13 +136,27 @@ using (status = 'active');
 
 -- Productos: dueño conserva control total; vendedor solo administra los suyos.
 drop policy if exists products_public_read_active on public.products;
-create policy products_public_read_active on public.products
-for select to anon, authenticated
+drop policy if exists products_public_read_active_anon on public.products;
+drop policy if exists products_public_read_active_authenticated on public.products;
+create policy products_public_read_active_anon on public.products
+for select to anon
 using (
   active and stock > 0 and (
     vendor_id is null or exists (
       select 1 from public.vendors v
       where v.id = products.vendor_id and v.status = 'active'
+    )
+  )
+);
+create policy products_public_read_active_authenticated on public.products
+for select to authenticated
+using (
+  (
+    active and stock > 0 and (
+      vendor_id is null or exists (
+        select 1 from public.vendors v
+        where v.id = products.vendor_id and v.status = 'active'
+      )
     )
   )
   or public.is_admin()
@@ -178,10 +192,18 @@ with check (vendor_id = (select public.current_vendor_id()));
 
 -- Subastas activas siguen visibles aunque el vendedor sea suspendido.
 drop policy if exists auctions_public_read_active on public.auctions;
-create policy auctions_public_read_active on public.auctions
-for select to anon, authenticated
-using (status = 'active' or public.is_admin()
-  or vendor_id = (select public.current_vendor_id()));
+drop policy if exists auctions_public_read_active_anon on public.auctions;
+drop policy if exists auctions_public_read_active_authenticated on public.auctions;
+create policy auctions_public_read_active_anon on public.auctions
+for select to anon
+using (status = 'active');
+create policy auctions_public_read_active_authenticated on public.auctions
+for select to authenticated
+using (
+  status = 'active'
+  or public.is_admin()
+  or vendor_id = (select public.current_vendor_id())
+);
 
 drop policy if exists auctions_admin_insert on public.auctions;
 create policy auctions_admin_insert on public.auctions
