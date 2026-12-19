@@ -1,6 +1,13 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# This project is a static HTML/CSS/JavaScript application.
+# Keep branch deploys independent of any accidental UI build-command override.
+[context.branch-deploy]
+  command = "echo 'ChispaNica static branch deploy: no asset compilation required'"
 
 # HTML: revalidar para que las publicaciones nuevas se reflejen pronto.
 [[headers]]
