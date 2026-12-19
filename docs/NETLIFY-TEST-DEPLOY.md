@@ -8,6 +8,7 @@ The marketplace foundation is developed and validated on the `marketplace-founda
 - Do not merge this branch into `main` until the marketplace acceptance tests pass.
 - The `marketplace-foundation` branch uses the Nica Supabase development project.
 - Nica environment variables must remain assigned to the branch-deploy context; do not assign them to production.
+- Confirm the latest deployment context is `branch-deploy` before testing server-side seller administration.
 
 ## Branch preview
 
@@ -19,9 +20,10 @@ Use this preview to test serverless Netlify Functions. A static server such as M
 
 ## Acceptance checks
 
-1. Confirm the preview reports a successful deploy for `marketplace-foundation`.
-2. Sign in with the Nica development owner account.
-3. Test seller creation, seller listing, suspension/reactivation, and recovery.
-4. Test seller-side product and inventory operations.
-5. Confirm public catalog access and seller storefront identity.
-6. Confirm no test records or Nica configuration appear on the production site.
+1. Confirm the preview reports a successful deploy for `marketplace-foundation` with context `branch-deploy`.
+2. Confirm the functions receive `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
+3. Sign in with the Nica development owner account.
+4. Test seller creation, seller listing, suspension/reactivation, and recovery.
+5. Test seller-side product and inventory operations.
+6. Confirm public catalog access and seller storefront identity.
+7. Confirm no test records or Nica configuration appear on the production site.
