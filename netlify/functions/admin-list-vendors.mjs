@@ -51,16 +51,16 @@ export default async function handler(request) {
       headers: { apikey: service, authorization: 'Bearer ' + service }
     });
     const authUsers = await authUsersResponse.json().catch(() => ({}));
-    if (!authUsersResponse.ok) {
-      return response({ error: authUsers.msg || authUsers.message || 'No se pudieron consultar los correos de acceso.' }, 500, origin);
-    }
-    const users = Array.isArray(authUsers.users) ? authUsers.users : [];
+    // The vendor directory must remain available even if Auth's admin-user
+    // listing is temporarily unavailable or paginated. Email is supplementary;
+    // never hide successfully stored vendor profiles because email lookup failed.
+    const users = authUsersResponse.ok && Array.isArray(authUsers.users) ? authUsers.users : [];
     const emailById = new Map(users.map(user => [user.id, user.email || '']));
     const enriched = (Array.isArray(rows) ? rows : []).map(vendor => ({
       ...vendor,
       email: emailById.get(vendor.user_id) || ''
     }));
-    return response({ vendors: enriched }, 200, origin);
+    return response({ vendors: enriched, email_lookup_available: authUsersResponse.ok }, 200, origin);
   } catch (error) {
     return response({ error: error?.message || 'Error interno al consultar vendedores.' }, 500, origin);
   }
