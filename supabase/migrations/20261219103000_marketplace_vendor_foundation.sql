@@ -57,7 +57,7 @@ begin
   end if;
   return new;
 end
-$;
+$$;
 
 drop trigger if exists vendor_subscription_no_overlap on public.vendor_subscription_payments;
 create trigger vendor_subscription_no_overlap
