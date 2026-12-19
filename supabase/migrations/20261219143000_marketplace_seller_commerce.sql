@@ -110,3 +110,34 @@ revoke all on function public.seller_register_credit_payment(uuid,numeric,uuid,t
 grant execute on function public.seller_register_purchase(uuid,integer,numeric,text) to authenticated;
 grant execute on function public.seller_register_sale(uuid,integer,numeric,text,text,text,date) to authenticated;
 grant execute on function public.seller_register_credit_payment(uuid,numeric,uuid,text) to authenticated;
+
+-- Las tablas operativas son de solo lectura directa para vendedores.
+-- Las escrituras se realizan exclusivamente mediante las RPC transaccionales
+-- anteriores, que validan propietario/estado y actualizan todas las tablas juntas.
+drop policy if exists purchases_seller_all on public.purchases;
+drop policy if exists purchases_seller_read on public.purchases;
+create policy purchases_seller_read on public.purchases for select to authenticated
+using (vendor_id = (select public.current_vendor_id()));
+drop policy if exists sales_seller_all on public.sales;
+drop policy if exists sales_seller_read on public.sales;
+create policy sales_seller_read on public.sales for select to authenticated
+using (vendor_id = (select public.current_vendor_id()));
+drop policy if exists credit_customers_seller_all on public.credit_customers;
+drop policy if exists credit_customers_seller_read on public.credit_customers;
+create policy credit_customers_seller_read on public.credit_customers for select to authenticated
+using (vendor_id = (select public.current_vendor_id()));
+drop policy if exists credit_payments_seller_all on public.credit_payments;
+drop policy if exists credit_payments_seller_read on public.credit_payments;
+create policy credit_payments_seller_read on public.credit_payments for select to authenticated
+using (vendor_id = (select public.current_vendor_id()));
+
+drop policy if exists purchase_items_seller_all on public.purchase_items;
+drop policy if exists purchase_items_seller_read on public.purchase_items;
+create policy purchase_items_seller_read on public.purchase_items for select to authenticated
+using (exists (select 1 from public.purchases p where p.id=purchase_items.purchase_id
+ and p.vendor_id=(select public.current_vendor_id())));
+drop policy if exists sale_items_seller_all on public.sale_items;
+drop policy if exists sale_items_seller_read on public.sale_items;
+create policy sale_items_seller_read on public.sale_items for select to authenticated
+using (exists (select 1 from public.sales s where s.id=sale_items.sale_id
+ and s.vendor_id=(select public.current_vendor_id())));
