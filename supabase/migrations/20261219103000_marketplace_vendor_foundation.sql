@@ -224,14 +224,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = pg_catalog, public
-as $
+as $$
 begin
   select a.vendor_id into new.vendor_id
   from public.auctions a
   where a.id = new.auction_id;
   return new;
 end
-$;
+$$;
 
 revoke all on function public.set_bid_vendor_from_auction() from public, anon, authenticated;
 drop trigger if exists bids_set_vendor_from_auction on public.bids;
