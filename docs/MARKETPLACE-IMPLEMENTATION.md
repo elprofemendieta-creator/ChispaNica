@@ -18,7 +18,7 @@
 - `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.
 - `netlify/functions/admin-vendor-recovery.mjs`: genera enlaces temporales de recuperación de contraseña solo para el dueño autenticado; el panel permite copiarlos para compartirlos de forma privada.
 - `marketplace-admin.html` y `marketplace-admin.js`: panel del dueño con creación/listado de vendedores, correo, WhatsApp, fecha de ingreso, recuperación de contraseña por enlace temporal, suspensión/reactivación, eliminación con confirmación escrita, historial/registro de mensualidades, calendario anual de prepagos y reporte financiero filtrable por fechas.
-- `netlify/functions/admin-delete-vendor.mjs` y migración `20261219170000_marketplace_vendor_deletion.sql`: endpoint exclusivo del dueño que valida la tienda, elimina registros comerciales relacionados mediante RPC y después elimina la cuenta Auth. La operación no se ha ejecutado ni probado en Supabase; si Auth falla después de borrar los datos comerciales, el endpoint devuelve una advertencia de operación parcial para revisión manual.
+- `netlify/functions/admin-delete-vendor.mjs` y migraciones `20261219170000_marketplace_vendor_deletion.sql` + `20261219190000_marketplace_safe_vendor_deletion.sql`: endpoint exclusivo del dueño que valida la tienda, elimina sus registros comerciales mediante RPC y después elimina la cuenta Auth. La migración de seguridad hace una comprobación transaccional de todas las referencias restantes a Auth antes de permitir la eliminación. Si el vendedor conserva pujas en subastas ajenas, adjudicaciones u otras referencias, la transacción completa se revierte y no elimina datos de compradores ni de otras tiendas. Aún no se ha ejecutado ni probado en Supabase.
 - `index.html` y `app.js`: filtro público de catálogo por tienda, además de búsqueda y categoría.
 - Migración `20261219173000_marketplace_public_vendor_identity.sql`: permite mostrar los datos comerciales públicos mínimos de una tienda suspendida mientras conserve subastas activas vigentes.
 - La migración comercial agrega `sales.due_date`, campo que usa el formulario de ventas a crédito y que no existía en el esquema base.
@@ -40,7 +40,7 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 1. Revisar todas las migraciones con el esquema real y ejecutarlas en un proyecto Supabase de desarrollo; comprobar dependencias, constraints, políticas y funciones antes de considerar producción.
 2. Aplicar y validar `20261219143000_marketplace_seller_commerce.sql` en desarrollo. Esta migración agrega RPCs específicas para vendedores, corrige unicidad de teléfono por tienda y restringe escrituras directas a las tablas operativas.
 3. Asegurar que los detalles, inventario y costos no permitan lecturas o escrituras cruzadas, incluyendo toda ruta RPC.
-4. Validar en Supabase de desarrollo el proceso de eliminación integral y su comportamiento ante fallo de Auth. La interfaz, el endpoint y la RPC ya están programados.
+4. Validar en Supabase de desarrollo el proceso de eliminación integral, incluidos los casos de vendedor sin actividad externa y vendedor que también participa como comprador. La migración nueva debe bloquear y revertir la eliminación cuando queden referencias a Auth en operaciones ajenas.
 5. Validar el panel comercial del vendedor con datos reales de prueba: compras, costo promedio, ventas, stock, crédito, abonos y ganancias. La interfaz y las RPC ya están programadas, pero aún no probadas.
 6. Probar filtros públicos por tienda y confirmar que la identidad comercial de vendedores suspendidos se muestra únicamente mientras tengan subastas activas vigentes. El filtro y la política ya están programados.
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
@@ -68,3 +68,10 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó acción de recuperación de contraseña en el panel del dueño. Genera un enlace temporal de Auth y lo presenta para compartirlo directamente con el vendedor; no expone ni almacena una contraseña nueva.
 - El reporte del dueño ahora permite filtrar ventas por fecha inicial/final y muestra total vendido, costos y ganancia bruta registrada para el período.
 - Estas dos funciones están implementadas en código y requieren validación con Netlify Functions y Supabase DEV. No se han desplegado ni ejecutado.
+
+
+## Revisión de seguridad adicional (19/12/2026)
+- Se detectó que una cuenta de vendedor también puede tener pujas o adjudicaciones como comprador en subastas de otras tiendas. Eliminar su usuario Auth podría borrar pujas ajenas por cascada o fallar por referencias de ganador/creador.
+- Se agregó `20261219190000_marketplace_safe_vendor_deletion.sql`: después de limpiar los datos de la tienda dentro de la misma transacción, inspecciona las referencias restantes a `auth.users`. Si encuentra actividad ajena, lanza una excepción y PostgreSQL revierte también la limpieza comercial. Se exceptúan los datos personales de perfil/billetera que pertenecen al propio usuario y se eliminan con Auth.
+- El diálogo de confirmación del panel ahora advierte que la eliminación se cancelará completa si la cuenta conserva actividad externa.
+- Esta protección es una revisión estática del código. Requiere aplicar y probar la migración en DEV antes de considerarla validada.
