@@ -14,8 +14,8 @@
 - Acceso de lectura a costos de producto limitado a los productos del propio vendedor.
 - Suspensión/reactivación atómica: al suspender se ocultan los productos y se conserva su estado publicado anterior; al reactivar se restauran únicamente los que estaban publicados.
 - `netlify/functions/admin-create-vendor.mjs`: valida la sesión y el rol `app_metadata.role=admin`, crea la cuenta Auth y el perfil comercial; si falla el perfil, intenta revertir la cuenta Auth.
-- `netlify/functions/admin-list-vendors.mjs`: lista vendedores solo para el dueño autenticado.
-- `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.
+- `netlify/functions/admin-list-vendors.mjs`: lista vendedores y obtiene sus correos desde Auth solo para el dueño autenticado.
+- `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.\n- `marketplace-admin.html` y `marketplace-admin.js`: panel inicial del dueño, con creación de vendedores, listado, correo, WhatsApp, fecha de ingreso, suspensión/reactivación e historial/registro de mensualidades.\n- `admin.html`: enlace de acceso al nuevo panel, sin reemplazar ni rediseñar la administración comercial existente.
 
 ## Variables necesarias para ejecutar las funciones
 Configurar en el entorno de Netlify (o en el entorno local de Netlify CLI):
@@ -30,14 +30,14 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 1. Ejecutar y validar la migración en un proyecto Supabase de desarrollo; revisar el esquema y probar que no haya conflictos de políticas.
 2. Ajustar las funciones RPC existentes de compra, venta y abonos para aceptar el vendedor autenticado y registrar `vendor_id`; hoy algunas operaciones siguen exigiendo el rol de administrador.
 3. Asegurar que los detalles, inventario y costos no permitan lecturas o escrituras cruzadas, incluyendo toda ruta RPC.
-4. Crear la administración general del dueño con formulario, listado, suspensión/reactivación, mensualidades y eliminación integral.
+4. Completar la administración general del dueño con calendario anual de pagos, indicadores y eliminación integral; el formulario y la lista base ya están programados.
 5. Crear `seller-admin.html` y el panel de vendedor con las herramientas comerciales permitidas.
 6. Adaptar catálogo y subastas para mostrar tienda y WhatsApp del vendedor.
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
 
 ## Seguridad y límites
 - No se ha ejecutado SQL en el proyecto de producción.
-- No se han modificado `admin.html`, `admin.js` ni `admin-inventory.js`.
+- `admin.html` solo recibió un enlace hacia el nuevo panel; `admin.js` y `admin-inventory.js` permanecen intactos.
 - No se ha desplegado ninguna función a Netlify ni creado cuentas de vendedores.
 - La clave service role solo se lee desde variables de entorno del servidor.
 - La suspensión no elimina productos ni interrumpe subastas activas.
