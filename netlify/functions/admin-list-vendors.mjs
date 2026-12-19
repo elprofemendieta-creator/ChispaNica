@@ -13,7 +13,7 @@ const isAllowedOrigin = (origin, allowed) => {
   if (allowed.has(origin)) return true;
   try {
     const parsed = new URL(origin);
-    return parsed.protocol === 'https:' && /^[a-f0-9]{24}--chispanica\.netlify\.app$/i.test(parsed.hostname);
+    return parsed.protocol === 'https:' && (parsed.hostname === 'chispanica.netlify.app' || parsed.hostname.endsWith('--chispanica.netlify.app'));
   } catch {
     return false;
   }
