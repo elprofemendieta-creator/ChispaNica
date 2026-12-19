@@ -16,7 +16,8 @@
 - `netlify/functions/admin-create-vendor.mjs`: valida la sesión y el rol `app_metadata.role=admin`, crea la cuenta Auth y el perfil comercial; si falla el perfil, intenta revertir la cuenta Auth.
 - `netlify/functions/admin-list-vendors.mjs`: lista vendedores y obtiene sus correos desde Auth solo para el dueño autenticado.
 - `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.
-- `marketplace-admin.html` y `marketplace-admin.js`: panel del dueño con creación/listado de vendedores, correo, WhatsApp, fecha de ingreso, suspensión/reactivación, eliminación con confirmación escrita, historial/registro de mensualidades, calendario anual de prepagos y resumen de vendedores, productos, subastas y ventas.
+- `netlify/functions/admin-vendor-recovery.mjs`: genera enlaces temporales de recuperación de contraseña solo para el dueño autenticado; el panel permite copiarlos para compartirlos de forma privada.
+- `marketplace-admin.html` y `marketplace-admin.js`: panel del dueño con creación/listado de vendedores, correo, WhatsApp, fecha de ingreso, recuperación de contraseña por enlace temporal, suspensión/reactivación, eliminación con confirmación escrita, historial/registro de mensualidades, calendario anual de prepagos y reporte financiero filtrable por fechas.
 - `netlify/functions/admin-delete-vendor.mjs` y migración `20261219170000_marketplace_vendor_deletion.sql`: endpoint exclusivo del dueño que valida la tienda, elimina registros comerciales relacionados mediante RPC y después elimina la cuenta Auth. La operación no se ha ejecutado ni probado en Supabase; si Auth falla después de borrar los datos comerciales, el endpoint devuelve una advertencia de operación parcial para revisión manual.
 - `index.html` y `app.js`: filtro público de catálogo por tienda, además de búsqueda y categoría.
 - Migración `20261219173000_marketplace_public_vendor_identity.sql`: permite mostrar los datos comerciales públicos mínimos de una tienda suspendida mientras conserve subastas activas vigentes.
@@ -44,9 +45,9 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 6. Probar filtros públicos por tienda y confirmar que la identidad comercial de vendedores suspendidos se muestra únicamente mientras tengan subastas activas vigentes. El filtro y la política ya están programados.
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
 8. La bitácora registra compras, ventas, ajustes, mermas y devoluciones; el panel del vendedor ya incluye formulario y consulta de historial. Pendiente: validar todos los movimientos, límites de stock y permisos en DEV.
-9. Revisar recuperación de cuenta/contraseña del vendedor, carga de imágenes y existencia/políticas del bucket de Storage.
-10. Revisar carrito multi-vendedor y proceso de pedido/checkout: el carrito actual todavía envía el mensaje al WhatsApp general, no al de cada vendedor. No debe habilitarse como checkout multitienda hasta corregir el enrutamiento.
-11. La migración ya bloquea pagos de mensualidad que se solapen para una misma tienda, incluso ante inserciones concurrentes. Pendiente: validar en DEV y completar reportes por período y estadísticas financieras detalladas.
+9. La recuperación de contraseña ya genera un enlace temporal desde el panel del dueño. Pendiente: probar el flujo de correo/redirección en DEV y verificar carga de imágenes y existencia/políticas del bucket Storage.
+10. El carrito ahora limita cada pedido a una sola tienda y dirige la consulta al WhatsApp de ese vendedor (o al contacto general para productos propios del dueño). Pendiente: probar el flujo en navegadores reales y decidir si se requieren pedidos separados para varias tiendas.
+11. La migración bloquea pagos de mensualidad que se solapen y el panel del dueño ya ofrece informe de ventas, costos y ganancia bruta por rango de fechas. Pendiente: validar en DEV, mejorar reportes descargables y análisis de tendencias.
 12. Revisar asignación explícita de productos y subastas existentes del dueño, sin reasignar datos automáticamente.
 
 ## Seguridad y límites
@@ -62,3 +63,8 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Detectado: el carrito público conserva un único WhatsApp general. El filtro por tienda y el WhatsApp individual de cada ficha ya existen, pero el carrito todavía no enruta pedidos por vendedor.
 - El esquema base confirma que las tablas originales de compras, ventas y créditos no tenían `vendor_id`; la migración foundation los agrega. La secuencia debe probarse completa en DEV antes de aplicar.
 - La revisión estática no sustituye pruebas SQL ni pruebas de aislamiento con dos vendedores. No se ha conectado ni modificado una base de datos.
+
+## Avance adicional (19/12/2026)
+- Se agregó acción de recuperación de contraseña en el panel del dueño. Genera un enlace temporal de Auth y lo presenta para compartirlo directamente con el vendedor; no expone ni almacena una contraseña nueva.
+- El reporte del dueño ahora permite filtrar ventas por fecha inicial/final y muestra total vendido, costos y ganancia bruta registrada para el período.
+- Estas dos funciones están implementadas en código y requieren validación con Netlify Functions y Supabase DEV. No se han desplegado ni ejecutado.
