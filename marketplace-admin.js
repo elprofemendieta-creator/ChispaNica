@@ -4,6 +4,13 @@ const C=window.CHISPA_CONFIG||{}, $=id=>document.getElementById(id);
 let db=null, session=null, vendors=[];
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=(id,text,type='')=>{const el=$(id);el.textContent=text;el.className='market-msg '+type};
+function friendlyAuthError(error){
+ const raw=String(error?.message||error||'No se pudo iniciar sesión.');
+ if(/email logins are disabled/i.test(raw))return 'El proveedor Email está deshabilitado en Supabase Nica. Actívalo en Authentication → Sign In / Providers → Email y vuelve a intentarlo.';
+ if(/invalid login credentials/i.test(raw))return 'Correo o contraseña incorrectos. Verifica que la cuenta exista en el proyecto Nica y que tenga el rol correcto.';
+ if(/failed to fetch|networkerror|load failed/i.test(raw))return 'No se pudo conectar con Supabase. Comprueba internet, la URL de Nica y que el proyecto esté activo.';
+ return raw;
+}
 async function init(){
  $('calendar-year').value=String(new Date().getFullYear());
  const today=new Date().toISOString().slice(0,10);$('report-from').value=today.slice(0,4)+'-01-01';$('report-to').value=today;
@@ -125,7 +132,7 @@ async function loadVendors(){
 $('market-login-form').addEventListener('submit',async e=>{
  e.preventDefault();$('market-login-msg').textContent='Verificando acceso…';
  try{if(!db){if(!await init())return}const r=await db.auth.signInWithPassword({email:$('market-email').value.trim(),password:$('market-password').value});if(r.error)throw r.error;session=r.data.session;if(session?.user?.app_metadata?.role!=='admin'){await db.auth.signOut();throw Error('Esta cuenta no tiene permisos de dueño administrador.')} $('market-password').value='';await show()}
- catch(err){$('market-login-msg').textContent=err.message||'No se pudo iniciar sesión.'}
+ catch(err){$('market-login-msg').textContent=friendlyAuthError(err)}
 });
 $('vendor-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('v-submit');button.disabled=true;button.textContent='Creando…';msg('vendor-form-msg','Creando cuenta y perfil de vendedor…');
