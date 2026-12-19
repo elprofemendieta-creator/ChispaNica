@@ -9,6 +9,16 @@ const json = (body, status = 200, origin = '') => new Response(JSON.stringify(bo
   }
 });
 
+const isAllowedOrigin = (origin, allowed) => {
+  if (allowed.has(origin)) return true;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === 'https:' && /^[a-f0-9]{24}--chispanica\\.netlify\\.app$/i.test(parsed.hostname);
+  } catch {
+    return false;
+  }
+};
+
 const allowedOrigins = () => {
   const configured = (process.env.SITE_URL || 'https://chispanica.netlify.app').replace(/\/$/, '');
   return new Set([configured, 'https://marketplace-foundation--chispanica.netlify.app', 'http://localhost:8888', 'http://127.0.0.1:8888', 'http://localhost:5500', 'http://127.0.0.1:5500']);
@@ -17,7 +27,7 @@ const allowedOrigins = () => {
 export default async function handler(request) {
   const origin = request.headers.get('origin') || '';
   const allowed = allowedOrigins();
-  const corsOrigin = allowed.has(origin) ? origin : '';
+  const corsOrigin = isAllowedOrigin(origin, allowed) ? origin : '';
 
   if (request.method === 'OPTIONS') {
     if (!corsOrigin) return json({ error: 'Origen no autorizado' }, 403);
