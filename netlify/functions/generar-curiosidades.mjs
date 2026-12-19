@@ -2,7 +2,7 @@ export default async function handler(request) {
   if (request.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Método no permitido' }), { status: 405, headers: { 'content-type': 'application/json' } });
   }
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY || process.env.Gemini_API_Key;
   if (!key) {
     return new Response(JSON.stringify({ error: 'Falta GEMINI_API_KEY en Netlify' }), { status: 503, headers: { 'content-type': 'application/json' } });
   }
