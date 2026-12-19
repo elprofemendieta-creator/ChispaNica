@@ -86,3 +86,5 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó `20261219194000_marketplace_protect_inventory_writes.sql`: vendedores no pueden insertar productos con stock/costo inicial manipulados ni cambiar existencias o costos mediante llamadas directas. Las variaciones pasan por las RPC de compra, venta y ajustes que registran la bitácora. Pendiente validar el comportamiento de triggers bajo el propietario real de las funciones en DEV.
 
 - Se agregó `20261219195000_marketplace_owner_credit_compatibility.sql`: conserva la unicidad de teléfonos de clientes del catálogo propio del dueño y adapta su RPC de ventas a crédito al nuevo índice parcial, sin impedir que el mismo cliente compre a distintos vendedores.
+
+- Se amplió el trigger de suspensión para vigilar también `active_before_suspension`. Un vendedor suspendido no puede manipular directamente la marca interna que determina qué publicaciones se restauran al reactivar la tienda.
