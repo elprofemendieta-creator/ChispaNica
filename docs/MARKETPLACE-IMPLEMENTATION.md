@@ -114,3 +114,9 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó `scripts/create-dev-owner.mjs` y `docs/DEV-SETUP.md` para crear/promover el dueño DEV localmente sin exponer la clave service_role ni subirla al repositorio.
 - El proyecto Nica registra 15 migraciones aplicadas, está saludable y continúa sin usuarios ni datos de negocio. El catálogo público anónimo fue consultado correctamente y `anon` ya no tiene permiso de ejecutar `current_vendor_id()`.
 - Comparación GitHub al cierre: `marketplace-foundation` está 117 commits adelante y 0 detrás de `main`. No se ha fusionado ni desplegado.
+
+- Se mejoraron los mensajes de acceso de dueño y vendedor: el error exacto `Email logins are disabled` ahora indica cómo habilitar Email en Auth de Nica; también se distinguen credenciales incorrectas y problemas de conexión.
+- El panel del dueño detecta cuando se abre desde un servidor estático y explica que las operaciones administrativas requieren `npx netlify dev`. La guía DEV documenta ambos casos.
+- Revisión de asesores Supabase: salud sin incidencias. El asesor de seguridad señala 10 funciones SECURITY DEFINER ejecutables por `authenticated`; se revisaron sus definiciones. Los helpers de vendedor solo devuelven el UUID/estado de la propia sesión, las RPC comerciales validan vendedor activo y propiedad, las operaciones de puja/recompensa validan sesión y reglas, y las funciones administrativas verifican `app_metadata.role=admin`. Se mantienen por ser necesarias para las políticas/RPC de la aplicación; se deben volver a probar con usuarios de rol real antes de producción.
+- Verificación estática posterior a los cambios: `app.js`, `marketplace-admin.js` y `seller-admin.js` pasan compilación de sintaxis JavaScript.
+- La configuración DEV de esta rama fue comprobada: URL y clave publishable apuntan a Nica. El HTML carga los JS con versiones de caché actualizadas.
