@@ -4,10 +4,13 @@
   publish = "."
   functions = "netlify/functions"
 
-# This project is a static HTML/CSS/JavaScript application.
-# Keep branch deploys independent of any accidental UI build-command override.
+# The app is static HTML/CSS/JavaScript; no npm compilation step is required.
 [context.branch-deploy]
   command = "echo 'ChispaNica static branch deploy: no asset compilation required'"
+
+# Explicit branch override in case the UI has a branch-specific build command.
+[context.marketplace-foundation]
+  command = "echo 'ChispaNica marketplace preview: no asset compilation required'"
 
 # HTML: revalidar para que las publicaciones nuevas se reflejen pronto.
 [[headers]]
