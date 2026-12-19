@@ -360,7 +360,7 @@ $$;
 
 drop trigger if exists products_block_suspended_republish on public.products;
 create trigger products_block_suspended_republish
-before update of active on public.products
+before update of active, active_before_suspension on public.products
 for each row execute function public.prevent_suspended_vendor_republish();
 
 
