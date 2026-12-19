@@ -65,6 +65,31 @@ begin
  return jsonb_build_object('purchase_id',v_purchase,'investment',total_value,'new_stock',p.stock+p_quantity);
 end $$;
 
+create or replace function public.seller_adjust_inventory(
+ p_product_id uuid, p_movement_type text, p_quantity_delta integer, p_notes text default null
+) returns jsonb
+language plpgsql security definer set search_path=pg_catalog,public
+as $
+declare v_vendor uuid; p public.products%rowtype; v_cost numeric(12,2):=0; new_stock integer;
+begin
+ v_vendor:=public.current_vendor_id();
+ if v_vendor is null or not public.is_active_vendor() then raise exception 'Tienda no activa o sesión no autorizada'; end if;
+ if p_movement_type not in ('adjustment','merma','return') then raise exception 'Tipo de movimiento inválido'; end if;
+ if p_quantity_delta is null or p_quantity_delta=0 then raise exception 'La cantidad debe ser distinta de cero'; end if;
+ if p_movement_type='merma' and p_quantity_delta>=0 then raise exception 'La merma debe disminuir existencias'; end if;
+ if p_movement_type='return' and p_quantity_delta<=0 then raise exception 'La devolución debe aumentar existencias'; end if;
+ select * into p from public.products where id=p_product_id and vendor_id=v_vendor for update;
+ if not found then raise exception 'Producto no encontrado en tu tienda'; end if;
+ new_stock:=p.stock+p_quantity_delta;
+ if new_stock<0 then raise exception 'El movimiento dejaría existencias negativas'; end if;
+ select cost_price into v_cost from public.product_costs where product_id=p.id;
+ v_cost:=coalesce(v_cost,0);
+ update public.products set stock=new_stock,updated_at=now() where id=p.id;
+ insert into public.inventory_movements(vendor_id,product_id,movement_type,quantity_delta,unit_cost,notes,created_by)
+ values(v_vendor,p.id,p_movement_type,p_quantity_delta,v_cost,nullif(trim(p_notes),''),auth.uid());
+ return jsonb_build_object('new_stock',new_stock,'quantity_delta',p_quantity_delta);
+end $;
+
 create or replace function public.seller_register_sale(
  p_product_id uuid,p_quantity integer,p_unit_price numeric,p_payment_method text default 'cash',
  p_customer_name text default null,p_customer_phone text default null,p_due_date date default null
@@ -139,9 +164,11 @@ begin
 end $$;
 
 revoke all on function public.seller_register_purchase(uuid,integer,numeric,text) from public,anon;
+revoke all on function public.seller_adjust_inventory(uuid,text,integer,text) from public,anon;
 revoke all on function public.seller_register_sale(uuid,integer,numeric,text,text,text,date) from public,anon;
 revoke all on function public.seller_register_credit_payment(uuid,numeric,uuid,text) from public,anon;
 grant execute on function public.seller_register_purchase(uuid,integer,numeric,text) to authenticated;
+grant execute on function public.seller_adjust_inventory(uuid,text,integer,text) to authenticated;
 grant execute on function public.seller_register_sale(uuid,integer,numeric,text,text,text,date) to authenticated;
 grant execute on function public.seller_register_credit_payment(uuid,numeric,uuid,text) to authenticated;
 
