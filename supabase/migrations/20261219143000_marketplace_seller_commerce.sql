@@ -69,7 +69,7 @@ create or replace function public.seller_adjust_inventory(
  p_product_id uuid, p_movement_type text, p_quantity_delta integer, p_notes text default null
 ) returns jsonb
 language plpgsql security definer set search_path=pg_catalog,public
-as $
+as $$
 declare v_vendor uuid; p public.products%rowtype; v_cost numeric(12,2):=0; new_stock integer;
 begin
  v_vendor:=public.current_vendor_id();
@@ -88,7 +88,7 @@ begin
  insert into public.inventory_movements(vendor_id,product_id,movement_type,quantity_delta,unit_cost,notes,created_by)
  values(v_vendor,p.id,p_movement_type,p_quantity_delta,v_cost,nullif(trim(p_notes),''),auth.uid());
  return jsonb_build_object('new_stock',new_stock,'quantity_delta',p_quantity_delta);
-end $;
+end $$;
 
 create or replace function public.seller_register_sale(
  p_product_id uuid,p_quantity integer,p_unit_price numeric,p_payment_method text default 'cash',
