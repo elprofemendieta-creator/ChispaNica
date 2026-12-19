@@ -1,0 +1,210 @@
+-- Chispa Nica · Base multi-vendedor (Etapa 1)
+-- Migración ADITIVA: no elimina ni modifica registros existentes.
+-- Ejecutar primero en un proyecto Supabase de desarrollo, nunca directamente en producción.
+
+create table if not exists public.vendors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references auth.users(id) on delete cascade,
+  display_name text not null,
+  store_name text,
+  whatsapp text not null,
+  description text,
+  logo_url text,
+  status text not null default 'active' check (status in ('active','suspended')),
+  joined_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.products add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.auctions add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.purchases add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.credit_customers add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.sales add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+alter table public.credit_payments add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+
+create index if not exists products_vendor_id_idx on public.products(vendor_id);
+create index if not exists auctions_vendor_id_idx on public.auctions(vendor_id);
+create index if not exists sales_vendor_id_idx on public.sales(vendor_id);
+create index if not exists purchases_vendor_id_idx on public.purchases(vendor_id);
+
+-- Helpers internos: el vendedor se obtiene siempre de auth.uid(), nunca del cliente.
+create or replace function public.current_vendor_id()
+returns uuid
+language sql stable security definer
+set search_path = pg_catalog, public
+as $$
+  select v.id from public.vendors v where v.user_id = (select auth.uid()) limit 1
+$$;
+
+create or replace function public.is_active_vendor()
+returns boolean
+language sql stable security definer
+set search_path = pg_catalog, public
+as $$
+  select exists (
+    select 1 from public.vendors v
+    where v.user_id = (select auth.uid()) and v.status = 'active'
+  )
+$$;
+
+revoke all on function public.current_vendor_id() from public, anon;
+revoke all on function public.is_active_vendor() from public, anon;
+grant execute on function public.current_vendor_id() to authenticated;
+grant execute on function public.is_active_vendor() to authenticated;
+
+alter table public.vendors enable row level security;
+drop policy if exists vendors_owner_read on public.vendors;
+create policy vendors_owner_read on public.vendors
+for select to authenticated
+using (public.is_admin() or user_id = (select auth.uid()));
+-- No se permite que un vendedor cree, cambie de dueño o borre su perfil comercial.
+drop policy if exists vendors_owner_manage on public.vendors;
+create policy vendors_owner_manage on public.vendors
+for all to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+grant select, insert, update, delete on public.vendors to authenticated;
+revoke all on public.vendors from anon;
+
+-- Productos: dueño conserva control total; vendedor solo administra los suyos.
+drop policy if exists products_public_read_active on public.products;
+create policy products_public_read_active on public.products
+for select to anon, authenticated
+using (
+  active and stock > 0 and (
+    vendor_id is null or exists (
+      select 1 from public.vendors v
+      where v.id = products.vendor_id and v.status = 'active'
+    )
+  )
+  or public.is_admin()
+  or (select public.current_vendor_id()) = vendor_id
+);
+
+drop policy if exists products_admin_insert on public.products;
+create policy products_admin_insert on public.products
+for insert to authenticated
+with check (public.is_admin());
+drop policy if exists products_admin_update on public.products;
+create policy products_admin_update on public.products
+for update to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+drop policy if exists products_admin_delete on public.products;
+create policy products_admin_delete on public.products
+for delete to authenticated using (public.is_admin());
+
+drop policy if exists products_seller_insert on public.products;
+create policy products_seller_insert on public.products
+for insert to authenticated
+with check (
+  public.is_active_vendor()
+  and vendor_id = (select public.current_vendor_id())
+);
+drop policy if exists products_seller_update on public.products;
+create policy products_seller_update on public.products
+for update to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+-- No seller DELETE policy: solo el dueño puede eliminar productos.
+
+-- Subastas activas siguen visibles aunque el vendedor sea suspendido.
+drop policy if exists auctions_public_read_active on public.auctions;
+create policy auctions_public_read_active on public.auctions
+for select to anon, authenticated
+using (status = 'active' or public.is_admin()
+  or vendor_id = (select public.current_vendor_id()));
+
+drop policy if exists auctions_admin_insert on public.auctions;
+create policy auctions_admin_insert on public.auctions
+for insert to authenticated with check (public.is_admin());
+drop policy if exists auctions_admin_update on public.auctions;
+create policy auctions_admin_update on public.auctions
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists auctions_admin_delete on public.auctions;
+create policy auctions_admin_delete on public.auctions
+for delete to authenticated using (public.is_admin());
+
+drop policy if exists auctions_seller_insert on public.auctions;
+create policy auctions_seller_insert on public.auctions
+for insert to authenticated
+with check (public.is_active_vendor() and vendor_id = (select public.current_vendor_id()));
+drop policy if exists auctions_seller_update on public.auctions;
+create policy auctions_seller_update on public.auctions
+for update to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+-- No seller DELETE policy.
+
+-- Operaciones comerciales aisladas por vendedor. Las tablas hijas se validan
+-- mediante su registro padre para impedir cruces entre vendedores.
+drop policy if exists purchases_admin_all on public.purchases;
+create policy purchases_admin_all on public.purchases for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists purchases_seller_all on public.purchases;
+create policy purchases_seller_all on public.purchases for all to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+
+drop policy if exists sales_admin_all on public.sales;
+create policy sales_admin_all on public.sales for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists sales_seller_all on public.sales;
+create policy sales_seller_all on public.sales for all to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+
+drop policy if exists credit_customers_admin_all on public.credit_customers;
+create policy credit_customers_admin_all on public.credit_customers for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists credit_customers_seller_all on public.credit_customers;
+create policy credit_customers_seller_all on public.credit_customers for all to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+
+drop policy if exists credit_payments_admin_all on public.credit_payments;
+create policy credit_payments_admin_all on public.credit_payments for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists credit_payments_seller_all on public.credit_payments;
+create policy credit_payments_seller_all on public.credit_payments for all to authenticated
+using (vendor_id = (select public.current_vendor_id()))
+with check (vendor_id = (select public.current_vendor_id()));
+
+-- Los detalles solo se leen/gestionan si pertenecen a una compra o venta
+-- que el usuario puede consultar. El dueño mantiene acceso global.
+drop policy if exists purchase_items_admin_all on public.purchase_items;
+create policy purchase_items_admin_all on public.purchase_items for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists purchase_items_seller_all on public.purchase_items;
+create policy purchase_items_seller_all on public.purchase_items for all to authenticated
+using (exists (
+  select 1 from public.purchases p
+  where p.id = purchase_items.purchase_id
+    and p.vendor_id = (select public.current_vendor_id())
+))
+with check (exists (
+  select 1 from public.purchases p
+  where p.id = purchase_items.purchase_id
+    and p.vendor_id = (select public.current_vendor_id())
+));
+
+drop policy if exists sale_items_admin_all on public.sale_items;
+create policy sale_items_admin_all on public.sale_items for all to authenticated
+using (public.is_admin()) with check (public.is_admin());
+drop policy if exists sale_items_seller_all on public.sale_items;
+create policy sale_items_seller_all on public.sale_items for all to authenticated
+using (exists (
+  select 1 from public.sales s
+  where s.id = sale_items.sale_id
+    and s.vendor_id = (select public.current_vendor_id())
+))
+with check (exists (
+  select 1 from public.sales s
+  where s.id = sale_items.sale_id
+    and s.vendor_id = (select public.current_vendor_id())
+));
+
+-- No se asignan automáticamente los productos ni subastas existentes:
+-- permanecerán como publicaciones del dueño (vendor_id NULL) hasta una
+-- asignación explícita y verificada en la etapa de migración de datos.
