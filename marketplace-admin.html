@@ -48,6 +48,21 @@
 <div id="vendor-summary" class="admin-stats"></div><div id="vendor-list" class="admin-list"><div class="vendor-empty">Cargando vendedores…</div></div>
 <p id="vendor-list-msg" class="market-msg" aria-live="polite"></p>
 </section>
+<section class="admin-panel">
+<h2>💳 Registrar mensualidad / prepago</h2>
+<p>Los periodos se registran consecutivamente desde el mes seleccionado. El monto es lo realmente recibido, incluso si aplicaste un descuento.</p>
+<form id="payment-form" class="vendor-form">
+<label>Vendedor<select id="payment-vendor" required><option value="">Selecciona vendedor</option></select></label>
+<label>Primer mes cubierto<input id="payment-period" type="month" required></label>
+<label>Cantidad de meses<input id="payment-months" type="number" min="1" max="36" value="1" required></label>
+<label>Monto recibido (C$)<input id="payment-amount" type="number" min="0" step="0.01" required></label>
+<label>Fecha de pago<input id="payment-date" type="date" required></label>
+<label class="wide">Nota / descuento (opcional)<textarea id="payment-note" rows="2" maxlength="500"></textarea></label>
+<div class="wide vendor-actions"><button id="payment-submit" class="btn btn-primary">Guardar pago</button></div>
+</form>
+<p id="payment-msg" class="market-msg" aria-live="polite"></p>
+<h3>Historial de pagos</h3><div id="payment-history" class="admin-list"><div class="vendor-empty">Selecciona un vendedor para consultar su historial.</div></div>
+</section>
 </section>
 </main>
 <script src="config.js"></script><script src="marketplace-admin.js?v=foundation-ui-20261219a"></script>
