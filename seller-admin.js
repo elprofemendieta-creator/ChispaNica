@@ -1,6 +1,7 @@
 (()=>{'use strict';
 const C=window.CHISPA_CONFIG||{},$=id=>document.getElementById(id);let db=null,session=null,vendor=null,products=[],auctions=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.querySelectorAll('[data-seller-tab]').forEach(button=>button.addEventListener('click',()=>{const target=button.dataset.sellerTab;document.querySelectorAll('[data-seller-tab]').forEach(x=>x.classList.toggle('active',x===button));document.querySelectorAll('.seller-tab-panel').forEach(panel=>panel.hidden=panel.id!==target);window.scrollTo({top:0,behavior:'smooth'});}));
 const msg=(id,s,t='')=>{$(id).textContent=s;$(id).className='seller-msg '+t};
 function friendlyAuthError(error){
  const raw=String(error?.message||error||'No se pudo iniciar sesión.');
@@ -37,10 +38,10 @@ async function loadAuctions(){
  $('seller-auctions-list').innerHTML=auctions.map(a=>'<article class="seller-row"><div><strong>'+esc(a.title)+'</strong><p>'+money(a.current_bid)+' · '+esc(a.status)+' · Finaliza '+new Date(a.ends_at).toLocaleString('es-NI')+'</p><p>'+esc(a.description||'')+'</p></div><span class="seller-state '+(a.status==='active'?'active':'suspended')+'">'+esc(a.status)+'</span></article>').join('')||'<div class="vendor-empty">Todavía no tienes subastas.</div>';
 }
 async function loadSales(){
- const {data,error}=await db.from('sales').select('id,total,profit_total,payment_method,balance_due,created_at,sale_items(product_name,quantity)').eq('vendor_id',vendor.id).order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await db.from('sales').select('id,total,profit_total,payment_method,balance_due,created_at,sale_items(product_name,quantity),credit_customers(name,phone)').eq('vendor_id',vendor.id).order('created_at',{ascending:false}).limit(50);
  if(error){$('seller-sales-list').textContent='No se pudieron consultar las ventas: '+error.message;return}
  $('seller-sales-count').textContent=(data||[]).length;
- $('seller-sales-list').innerHTML=(data||[]).map(s=>'<article class="seller-row"><div><strong>'+money(s.total)+' · '+(s.payment_method==='cash'?'Contado':'Crédito')+'</strong><p>'+new Date(s.created_at).toLocaleString('es-NI')+' · Ganancia '+money(s.profit_total)+' · Pendiente '+money(s.balance_due)+'</p><p>'+((s.sale_items||[]).map(i=>esc(i.product_name)+' × '+i.quantity).join(', '))+'</p></div></article>').join('')||'<div class="vendor-empty">No hay ventas registradas.</div>';
+ $('seller-sales-list').innerHTML=(data||[]).map(s=>'<article class="seller-row"><div><strong>'+money(s.total)+' · '+(s.payment_method==='cash'?'Contado':'Crédito')+'</strong><p>'+new Date(s.created_at).toLocaleString('es-NI')+' · Ganancia '+money(s.profit_total)+' · Pendiente '+money(s.balance_due)+'</p><p>Cliente: '+esc(s.credit_customers?.name||'Venta de contado')+(s.credit_customers?.phone?' · '+esc(s.credit_customers.phone):'')+'</p><p>'+((s.sale_items||[]).map(i=>esc(i.product_name)+' × '+i.quantity).join(', '))+'</p></div></article>').join('')||'<div class="vendor-empty">No hay ventas registradas.</div>';
 }
 
 async function loadCommerce(){
