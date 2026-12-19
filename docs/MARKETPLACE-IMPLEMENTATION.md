@@ -75,3 +75,6 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - Se agregó `20261219190000_marketplace_safe_vendor_deletion.sql`: después de limpiar los datos de la tienda dentro de la misma transacción, inspecciona las referencias restantes a `auth.users`. Si encuentra actividad ajena, lanza una excepción y PostgreSQL revierte también la limpieza comercial. Se exceptúan los datos personales de perfil/billetera que pertenecen al propio usuario y se eliminan con Auth.
 - El diálogo de confirmación del panel ahora advierte que la eliminación se cancelará completa si la cuenta conserva actividad externa.
 - Esta protección es una revisión estática del código. Requiere aplicar y probar la migración en DEV antes de considerarla validada.
+
+- Se amplió la política pública de identidad comercial para que también aplique a compradores con sesión iniciada; así los nombres de tiendas y WhatsApp siguen visibles en el catálogo para usuarios autenticados, sin exponer campos privados.
+- Revisión estática adicional: se corrigieron delimitadores de bloques PL/pgSQL en las migraciones de foundation y comercio. La comprobación de sintaxis JavaScript de los paneles y Netlify Functions pasó; esto no sustituye ejecutar las migraciones en PostgreSQL ni probar las funciones conectadas.
