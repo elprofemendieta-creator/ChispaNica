@@ -59,7 +59,7 @@ $('payment-form').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('payment-submit');button.disabled=true;msg('payment-msg','Guardando pago…');
  try{
   const vendorId=$('payment-vendor').value,period=$('payment-period').value;
-  if(!vendorId||!/^\\d{4}-\\d{2}$/.test(period))throw Error('Selecciona vendedor y primer mes cubierto.');
+  if(!vendorId||!/^\d{4}-\d{2}$/.test(period))throw Error('Selecciona vendedor y primer mes cubierto.');
   const t=await token();
   const {data:{user},error:userError}=await db.auth.getUser(t);if(userError||!user)throw Error('No se pudo validar la sesión del dueño.');
   const row={vendor_id:vendorId,period_start:period+'-01',months_paid:Number($('payment-months').value),amount_received:Number($('payment-amount').value),paid_at:$('payment-date').value, note:$('payment-note').value.trim()||null,created_by:user.id};
