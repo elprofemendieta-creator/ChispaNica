@@ -75,11 +75,13 @@ async function loadPayments(){
  const vendorId=$('payment-vendor').value;if(!vendorId)return;
  $('payment-history').innerHTML='<div class="vendor-empty">Cargando historial…</div>';
  try{
-  const {data,error}=await db.from('vendor_subscription_payments').select('id,period_start,months_paid,amount_received,paid_at,note').eq('vendor_id',vendorId).order('period_start',{ascending:false});
+  const {data,error}=await db.from('vendor_subscription_payments').select('id,period_start,months_paid,amount_received,paid_at,concept,payment_method,reference,proof_url,note').eq('vendor_id',vendorId).order('period_start',{ascending:false});
   if(error)throw error;
   $('payment-history').innerHTML=(data||[]).map(p=>{
    const start=String(p.period_start).slice(0,7),end=monthEnd(start,Number(p.months_paid));
-   return '<article class="vendor-card"><div><strong>'+safe(monthLabel(start))+'</strong><p>Cubre '+safe(p.months_paid)+' mes(es), hasta '+safe(end)+'</p><p><strong>Recibido:</strong> C$ '+Number(p.amount_received).toLocaleString('es-NI',{minimumFractionDigits:2})+' · <strong>Fecha:</strong> '+safe(p.paid_at)+'</p>'+(p.note?'<p>'+safe(p.note)+'</p>':'')+'</div></article>';
+   const methods={cash:'Efectivo',transfer:'Transferencia',deposit:'Depósito',card:'Tarjeta',other:'Otro'};
+   const proof=/^https?:\/\//i.test(String(p.proof_url||''))?'<p><a href="'+safe(p.proof_url)+'" target="_blank" rel="noopener noreferrer">Ver comprobante</a></p>':'';
+   return '<article class="vendor-card"><div><strong>'+safe(p.concept||'Mensualidad de tienda')+'</strong><p>'+safe(monthLabel(start))+' · Cubre '+safe(p.months_paid)+' mes(es), hasta '+safe(end)+'</p><p><strong>Recibido:</strong> C$ '+Number(p.amount_received).toLocaleString('es-NI',{minimumFractionDigits:2})+' · <strong>Fecha:</strong> '+safe(p.paid_at)+'</p><p><strong>Forma:</strong> '+safe(methods[p.payment_method]||p.payment_method||'No indicada')+(p.reference?' · <strong>Referencia:</strong> '+safe(p.reference):'')+'</p>'+proof+(p.note?'<p>'+safe(p.note)+'</p>':'')+'</div></article>';
   }).join('')||'<div class="vendor-empty">Este vendedor todavía no tiene pagos registrados.</div>';
  }catch(e){$('payment-history').innerHTML='<div class="vendor-empty">No se pudo leer el historial.</div>';msg('payment-msg',e.message,'error')}
 }
@@ -91,9 +93,10 @@ $('payment-form').addEventListener('submit',async e=>{
   if(!vendorId||!/^\d{4}-\d{2}$/.test(period))throw Error('Selecciona vendedor y primer mes cubierto.');
   const t=await token();
   const {data:{user},error:userError}=await db.auth.getUser(t);if(userError||!user)throw Error('No se pudo validar la sesión del dueño.');
-  const row={vendor_id:vendorId,period_start:period+'-01',months_paid:Number($('payment-months').value),amount_received:Number($('payment-amount').value),paid_at:$('payment-date').value, note:$('payment-note').value.trim()||null,created_by:user.id};
+  const proof=$('payment-proof').value.trim();if(proof&&!/^https?:\/\//i.test(proof))throw Error('El enlace del comprobante debe comenzar con https:// o http://.');
+  const row={vendor_id:vendorId,period_start:period+'-01',months_paid:Number($('payment-months').value),amount_received:Number($('payment-amount').value),paid_at:$('payment-date').value,concept:$('payment-concept').value.trim(),payment_method:$('payment-method').value,reference:$('payment-reference').value.trim()||null,proof_url:proof||null,note:$('payment-note').value.trim()||null,created_by:user.id};
   const {error}=await db.from('vendor_subscription_payments').insert(row);if(error)throw error;
-  msg('payment-msg','Pago registrado correctamente.','ok');$('payment-note').value='';await loadPayments();
+  msg('payment-msg','Pago registrado correctamente.','ok');$('payment-note').value='';$('payment-reference').value='';$('payment-proof').value='';await loadPayments();
  }catch(err){msg('payment-msg',err.message,'error')}
  finally{button.disabled=false}
 });
