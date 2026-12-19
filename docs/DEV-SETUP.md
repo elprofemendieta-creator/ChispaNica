@@ -53,3 +53,17 @@ Abre la dirección local que indique Netlify CLI. Si no tienes Netlify CLI, pued
 - No usar claves service_role en el frontend.
 - No desplegar ni fusionar a `main` hasta completar las pruebas.
 - El proyecto Nica está en el plan Free; no activar funciones o servicios de pago.
+
+
+## 6. Si aparece "Email logins are disabled"
+Es un ajuste de Auth del proyecto Nica, no un error del usuario ni de su contraseña:
+1. Abre Supabase Nica → Authentication → Sign In / Providers → Email.
+2. Activa el proveedor Email (email/password) y guarda.
+3. La confirmación de correo puede permanecer desactivada para el entorno DEV; las cuentas provisionadas por el script se crean con `email_confirm: true`.
+4. Recarga Mini Web e inicia sesión de nuevo.
+
+## 7. Qué funciona desde Mini Web y qué necesita Netlify
+- Mini Web sirve archivos estáticos. Tras habilitar Email, permite autenticar y probar el panel del vendedor que consulta Supabase directamente.
+- El panel del dueño puede iniciar sesión, pero las operaciones de crear/listar/suspender/reactivar/eliminar vendedores y recuperación necesitan Netlify Functions.
+- Para esas operaciones, ejecuta `npx netlify dev` desde la carpeta del proyecto y abre `http://localhost:8888`. No abras la página en Mini Web para probar esas funciones.
+- Si la terminal indica que faltan variables, configura las cuatro variables indicadas en la sección 3. Usa solo credenciales del proyecto Nica.
