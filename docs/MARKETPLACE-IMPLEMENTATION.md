@@ -20,6 +20,7 @@
 - `netlify/functions/admin-delete-vendor.mjs` y migración `20261219170000_marketplace_vendor_deletion.sql`: endpoint exclusivo del dueño que valida la tienda, elimina registros comerciales relacionados mediante RPC y después elimina la cuenta Auth. La operación no se ha ejecutado ni probado en Supabase; si Auth falla después de borrar los datos comerciales, el endpoint devuelve una advertencia de operación parcial para revisión manual.
 - `index.html` y `app.js`: filtro público de catálogo por tienda, además de búsqueda y categoría.
 - Migración `20261219173000_marketplace_public_vendor_identity.sql`: permite mostrar los datos comerciales públicos mínimos de una tienda suspendida mientras conserve subastas activas vigentes.
+- La migración comercial agrega `sales.due_date`, campo que usa el formulario de ventas a crédito y que no existía en el esquema base.
 - `seller-admin.html` y `seller-admin.js`: panel de acceso para cuentas con `app_metadata.role=seller`, catálogo propio, edición de publicaciones existentes, creación de productos como borrador, creación/consulta de subastas y consulta de ventas. Integra formularios de compra/entrada de inventario, venta/descarga de stock, clientes de crédito, abonos y resumen de ventas/costos/ganancia bruta. Las operaciones comerciales se ejecutan mediante RPC transaccionales que obtienen el vendedor desde `auth.uid()`; las tablas operativas quedan en lectura directa para el vendedor. Una tienda suspendida puede editar publicaciones existentes y consultar su historial, pero no realizar operaciones comerciales ni crear productos/subastas.
 - Catálogo público: las tarjetas de productos y subastas muestran la tienda del vendedor cuando corresponde; los productos de vendedores activos incluyen acceso directo al WhatsApp de esa tienda. La lectura pública de `vendors` se limita a campos comerciales y tiendas activas.
 - La reactivación conserva la decisión del vendedor de mantener ocultos productos durante la suspensión.
@@ -44,7 +45,7 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
 8. Completar movimientos de inventario auditables para ajustes/mermas/devoluciones, y validar el historial de existencias; hoy las compras y ventas actualizan stock transaccionalmente.
 9. Revisar recuperación de cuenta/contraseña del vendedor, carga de imágenes y existencia/políticas del bucket de Storage.
-10. Revisar carrito multi-vendedor y proceso de pedido/checkout para no enviar compras de distintas tiendas a un único WhatsApp incorrecto.
+10. Revisar carrito multi-vendedor y proceso de pedido/checkout: el carrito actual todavía envía el mensaje al WhatsApp general, no al de cada vendedor. No debe habilitarse como checkout multitienda hasta corregir el enrutamiento.
 11. Completar reportes por período, pagos de suscripción con validación de solapamientos y estadísticas financieras más detalladas.
 12. Revisar asignación explícita de productos y subastas existentes del dueño, sin reasignar datos automáticamente.
 
@@ -55,3 +56,9 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 - La clave service role solo se lee desde variables de entorno del servidor.
 - La suspensión no elimina productos ni interrumpe subastas activas.
 - La eliminación integral ya está programada en la administración del dueño, pero permanece pendiente de validación en Supabase de desarrollo. El endpoint informa si la eliminación Auth queda incompleta.
+
+## Hallazgos de revisión de código (19/12/2026)
+- Detectado y corregido en la migración comercial: faltaba `sales.due_date`, aunque el formulario y la RPC de ventas a crédito ya lo utilizaban.
+- Detectado: el carrito público conserva un único WhatsApp general. El filtro por tienda y el WhatsApp individual de cada ficha ya existen, pero el carrito todavía no enruta pedidos por vendedor.
+- El esquema base confirma que las tablas originales de compras, ventas y créditos no tenían `vendor_id`; la migración foundation los agrega. La secuencia debe probarse completa en DEV antes de aplicar.
+- La revisión estática no sustituye pruebas SQL ni pruebas de aislamiento con dos vendedores. No se ha conectado ni modificado una base de datos.
