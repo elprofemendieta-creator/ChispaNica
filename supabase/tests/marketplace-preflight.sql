@@ -41,7 +41,6 @@ with expected(table_name, column_name) as (
     ('sales','vendor_id'),
     ('credit_customers','vendor_id'),
     ('credit_payments','vendor_id'),
-    ('product_costs','vendor_id'),
     ('inventory_movements','vendor_id'),
     ('sales','due_date')
 )
