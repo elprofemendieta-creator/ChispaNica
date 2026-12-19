@@ -2,6 +2,9 @@
 -- Ejecutar solo después de la migración marketplace_vendor_foundation en DEV.
 -- Las funciones validan la identidad y el vendedor en servidor; no confían en vendor_id del navegador.
 
+-- Fecha acordada de pago para ventas a crédito (no existía en el esquema comercial original).
+alter table public.sales add column if not exists due_date date;
+
 -- Un mismo teléfono puede ser cliente de distintas tiendas.
 drop index if exists public.credit_customers_phone_uidx;
 create unique index if not exists credit_customers_vendor_phone_uidx
