@@ -50,7 +50,7 @@ $$;
 
 revoke all on function public.current_vendor_id() from public, anon;
 revoke all on function public.is_active_vendor() from public, anon;
-grant execute on function public.current_vendor_id() to authenticated;
+grant execute on function public.current_vendor_id() to anon, authenticated;
 grant execute on function public.is_active_vendor() to authenticated;
 
 alter table public.vendors enable row level security;
@@ -204,6 +204,58 @@ with check (exists (
   where s.id = sale_items.sale_id
     and s.vendor_id = (select public.current_vendor_id())
 ));
+
+
+-- Pujas: cada oferta hereda el vendedor de su subasta. El cliente no puede
+-- elegir ni falsificar el vendor_id. El vendedor solo lee pujas de sus subastas.
+alter table public.bids
+  add column if not exists vendor_id uuid references public.vendors(id) on delete cascade;
+
+update public.bids b
+set vendor_id = a.vendor_id
+from public.auctions a
+where a.id = b.auction_id
+  and b.vendor_id is distinct from a.vendor_id;
+
+create index if not exists bids_vendor_id_idx on public.bids(vendor_id);
+
+create or replace function public.set_bid_vendor_from_auction()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $
+begin
+  select a.vendor_id into new.vendor_id
+  from public.auctions a
+  where a.id = new.auction_id;
+  return new;
+end
+$;
+
+revoke all on function public.set_bid_vendor_from_auction() from public, anon, authenticated;
+drop trigger if exists bids_set_vendor_from_auction on public.bids;
+create trigger bids_set_vendor_from_auction
+before insert or update of auction_id on public.bids
+for each row execute function public.set_bid_vendor_from_auction();
+
+drop policy if exists bids_seller_read on public.bids;
+create policy bids_seller_read on public.bids
+for select to authenticated
+using (vendor_id = (select public.current_vendor_id()));
+
+-- Los costos de compra son privados, pero cada vendedor puede consultar
+-- exclusivamente el costo de sus propios productos.
+drop policy if exists product_costs_seller_read on public.product_costs;
+create policy product_costs_seller_read on public.product_costs
+for select to authenticated
+using (
+  exists (
+    select 1 from public.products p
+    where p.id = product_costs.product_id
+      and p.vendor_id = (select public.current_vendor_id())
+  )
+);
 
 -- No se asignan automáticamente los productos ni subastas existentes:
 -- permanecerán como publicaciones del dueño (vendor_id NULL) hasta una
