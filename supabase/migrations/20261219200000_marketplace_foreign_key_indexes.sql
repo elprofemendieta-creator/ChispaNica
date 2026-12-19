@@ -32,6 +32,6 @@ create index if not exists sales_customer_id_idx
 create index if not exists vendor_subscription_payments_created_by_idx
   on public.vendor_subscription_payments(created_by);
 
--- wallets.user_id ya tiene UNIQUE en la definición de la tabla; no necesita
--- un segundo índice único idéntico.
-drop index if exists public.wallets_user_id_uidx;
+-- Se conserva el índice UNIQUE existente de wallets.user_id: protege que
+-- cada usuario tenga una sola billetera, incluso si fue creado como índice
+-- independiente y no como constraint.
