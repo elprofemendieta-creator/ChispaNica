@@ -15,7 +15,7 @@
 - Suspensión/reactivación atómica: al suspender se ocultan los productos y se conserva su estado publicado anterior; al reactivar se restauran únicamente los que estaban publicados.
 - `netlify/functions/admin-create-vendor.mjs`: valida la sesión y el rol `app_metadata.role=admin`, crea la cuenta Auth y el perfil comercial; si falla el perfil, intenta revertir la cuenta Auth.
 - `netlify/functions/admin-list-vendors.mjs`: lista vendedores y obtiene sus correos desde Auth solo para el dueño autenticado.
-- `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.\n- `marketplace-admin.html` y `marketplace-admin.js`: panel inicial del dueño, con creación de vendedores, listado, correo, WhatsApp, fecha de ingreso, suspensión/reactivación e historial/registro de mensualidades.\n- `seller-admin.html` y `seller-admin.js`: panel de acceso para cuentas con `app_metadata.role=seller`, consulta del perfil propio, catálogo propio, edición de publicaciones existentes, creación de productos como borrador sin stock, creación y consulta de subastas propias y consulta de ventas propias. Una tienda suspendida puede editar productos existentes, pero no crear productos ni nuevas subastas.\n- Catálogo público: las tarjetas de productos y subastas muestran la tienda del vendedor cuando corresponde; los productos de vendedores activos incluyen acceso directo al WhatsApp de esa tienda. La lectura pública de `vendors` se limita a campos comerciales y tiendas activas.\n- La reactivación conserva la decisión del vendedor de mantener ocultos productos durante la suspensión.\n- `admin.html`: enlace de acceso al nuevo panel, sin reemplazar ni rediseñar la administración comercial existente.
+- `netlify/functions/admin-set-vendor-status.mjs`: suspende/reactiva solo tras validar al dueño; usa una función SQL reservada al rol de servidor.\n- `marketplace-admin.html` y `marketplace-admin.js`: panel inicial del dueño, con creación de vendedores, listado, correo, WhatsApp, fecha de ingreso, suspensión/reactivación e historial/registro de mensualidades.\n- `seller-admin.html` y `seller-admin.js`: panel de acceso para cuentas con `app_metadata.role=seller`, catálogo propio, edición de publicaciones existentes, creación de productos como borrador, creación/consulta de subastas y consulta de ventas. Integra formularios de compra/entrada de inventario, venta/descarga de stock, clientes de crédito, abonos y resumen de ventas/costos/ganancia bruta. Las operaciones comerciales se ejecutan mediante RPC transaccionales que obtienen el vendedor desde `auth.uid()`; las tablas operativas quedan en lectura directa para el vendedor. Una tienda suspendida puede editar publicaciones existentes y consultar su historial, pero no realizar operaciones comerciales ni crear productos/subastas.\n- Catálogo público: las tarjetas de productos y subastas muestran la tienda del vendedor cuando corresponde; los productos de vendedores activos incluyen acceso directo al WhatsApp de esa tienda. La lectura pública de `vendors` se limita a campos comerciales y tiendas activas.\n- La reactivación conserva la decisión del vendedor de mantener ocultos productos durante la suspensión.\n- `admin.html`: enlace de acceso al nuevo panel, sin reemplazar ni rediseñar la administración comercial existente.
 
 ## Variables necesarias para ejecutar las funciones
 Configurar en el entorno de Netlify (o en el entorno local de Netlify CLI):
@@ -28,17 +28,17 @@ Las tres funciones requieren que la migración esté aplicada en el proyecto Sup
 
 ## Pendiente antes de activar
 1. Ejecutar y validar la migración en un proyecto Supabase de desarrollo; revisar el esquema y probar que no haya conflictos de políticas.
-2. Ajustar las funciones RPC existentes de compra, venta y abonos para aceptar el vendedor autenticado y registrar `vendor_id`; hoy algunas operaciones siguen exigiendo el rol de administrador.
+2. Aplicar y validar `20261219143000_marketplace_seller_commerce.sql` en desarrollo. Esta migración agrega RPCs específicas para vendedores, corrige unicidad de teléfono por tienda y restringe escrituras directas a las tablas operativas.
 3. Asegurar que los detalles, inventario y costos no permitan lecturas o escrituras cruzadas, incluyendo toda ruta RPC.
 4. Completar la administración general del dueño con calendario anual de pagos, indicadores y eliminación integral; el formulario y la lista base ya están programados.
-5. Completar el panel del vendedor con operaciones de inventario, compras, ventas, clientes de crédito, abonos y ganancias; el panel base de catálogo, subastas y consulta de ventas ya está programado.
-6. Ampliar la adaptación del catálogo con filtros por tienda y resolver la información pública de subastas activas de vendedores suspendidos.
+5. Validar el panel comercial del vendedor con datos reales de prueba: compras, costo promedio, ventas, stock, crédito, abonos y ganancias. La interfaz y las RPC ya están programadas, pero aún no probadas.
+6. Ampliar la adaptación del catálogo con filtros por tienda y resolver la información pública de subastas activas de vendedores suspendidos. Completar calendario anual/dashboard del dueño y eliminación integral de vendedores.
 7. Probar con dueño, vendedor A, vendedor B y comprador; no pasar a producción hasta superar esas pruebas.
 
 ## Seguridad y límites
 - No se ha ejecutado SQL en el proyecto de producción.
 - `admin.html` solo recibió un enlace hacia el nuevo panel; `admin.js` y `admin-inventory.js` permanecen intactos.
-- No se ha desplegado ninguna función a Netlify ni creado cuentas de vendedores.
+- No se ha desplegado ninguna función a Netlify ni creado cuentas de vendedores. La nueva migración comercial tampoco se ha ejecutado; el panel comercial no se ha probado contra Supabase.
 - La clave service role solo se lee desde variables de entorno del servidor.
 - La suspensión no elimina productos ni interrumpe subastas activas.
 - La eliminación total de vendedores todavía no está implementada; se reservará para la administración del dueño con confirmación reforzada.
