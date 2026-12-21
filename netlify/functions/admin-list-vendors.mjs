@@ -42,7 +42,7 @@ export default async function handler(request) {
   const url = (process.env.SUPABASE_URL || process.env.PRODUCTION_SUPABASE_URL || 'https://vrfdvythxysbhugrermx.supabase.co').replace(/\/$/, '');
   const anon = process.env.SUPABASE_ANON_KEY || process.env.PRODUCTION_SUPABASE_ANON_KEY || '';
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.PRODUCTION_SUPABASE_SERVICE_ROLE_KEY || '';
-  if (!url || !anon || !service) return response({ error: 'Faltan variables secretas de Supabase en Netlify.' }, 503, origin);
+  if (!url || !anon) return response({ error: 'Falta la configuración pública de Supabase en Netlify.' }, 503, origin);
 
   const auth = request.headers.get('authorization') || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
@@ -55,7 +55,7 @@ export default async function handler(request) {
     if (user.app_metadata?.role !== 'admin') return response({ error: 'No tienes permisos para consultar vendedores.' }, 403, origin);
 
     const result = await fetch(url + '/rest/v1/vendors?select=id,user_id,display_name,store_name,whatsapp,description,logo_url,status,joined_at,created_at,updated_at&order=joined_at.desc', {
-      headers: { apikey: service, authorization: 'Bearer ' + service }
+      headers: { apikey: anon, authorization: 'Bearer ' + token }
     });
     const rows = await result.json().catch(() => ({}));
     if (!result.ok) return response({ error: rows.message || rows.details || 'No se pudo consultar la lista de vendedores.' }, 500, origin);
