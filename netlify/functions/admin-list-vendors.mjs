@@ -20,6 +20,7 @@ const isAllowedOrigin = (origin, allowed) => {
 };
 
 export default async function handler(request) {
+  // Production auth uses the production Supabase publishable key from Netlify env.
   // Same-origin GET requests may omit the Origin header. In that case, derive
   // the origin from the request URL; the hostname is still checked below
   // against the official Chispa Nica domains before any data is returned.
