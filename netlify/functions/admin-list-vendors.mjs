@@ -20,7 +20,11 @@ const isAllowedOrigin = (origin, allowed) => {
 };
 
 export default async function handler(request) {
-  const origin = request.headers.get('origin') || '';
+  // Same-origin GET requests may omit the Origin header. In that case, derive
+  // the origin from the request URL; the hostname is still checked below
+  // against the official Chispa Nica domains before any data is returned.
+  const requestOrigin = new URL(request.url).origin;
+  const origin = request.headers.get('origin') || requestOrigin;
   const site = (process.env.SITE_URL || 'https://chispanica.netlify.app').replace(/\/$/, '');
   const allowed = new Set([site, 'https://marketplace-foundation--chispanica.netlify.app', 'http://localhost:8888', 'http://127.0.0.1:8888', 'http://localhost:5500', 'http://127.0.0.1:5500']);
   if (!isAllowedOrigin(origin, allowed)) return response({ error: 'Origen no autorizado' }, 403, '');
