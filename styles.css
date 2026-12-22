@@ -161,3 +161,28 @@ body.dark .maze-cell.wall-top,body.dark .maze-cell.wall-bottom,body.dark .maze-c
     min-height:200px;
   }
 }
+
+
+/* Catálogo de cursos: banner y ventana flotante dentro de ¿Sabías qué? */
+.course-promo-banner{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:22px;margin:24px 0 32px;padding:clamp(20px,3vw,30px);border-radius:28px;background:linear-gradient(115deg,#fff0c9 0%,#e3f7ed 48%,#dcecff 100%);border:1px solid #fff;box-shadow:0 16px 36px rgba(40,88,74,.13);color:#25334a}
+.course-promo-art{height:116px;display:grid;place-items:center;position:relative;border-radius:24px;background:linear-gradient(145deg,#ffc95e,#ff9952);font-size:3.4rem;box-shadow:inset 0 -8px 0 #e47c3c35}
+.course-promo-art span:nth-child(2){position:absolute;right:9px;top:3px;font-size:2rem;transform:rotate(12deg)}
+.course-promo-art span:nth-child(3){position:absolute;left:7px;bottom:0;font-size:1.7rem}
+.course-promo-copy h2{font-size:clamp(1.35rem,2.5vw,2rem);line-height:1.1;margin:7px 0}
+.course-promo-copy p{margin:7px 0;color:#526b75;max-width:650px}
+.course-promo-copy strong{display:block;color:#168765;margin-top:9px}
+.course-promo-button{white-space:nowrap;min-height:50px}
+.courses-catalog-dialog{border:0;padding:0;width:min(1180px,96vw);max-width:1180px;height:min(92vh,900px);max-height:92vh;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 28px 100px #15283c66}
+.courses-catalog-dialog::backdrop{background:#14253bba;backdrop-filter:blur(5px)}
+.course-dialog-shell{height:100%;display:flex;flex-direction:column;background:#f5fbf8}
+.course-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid #dcebe5;color:#25334a}
+.course-dialog-head>div{display:grid;gap:2px}
+.course-dialog-head strong{font-size:1.05rem}
+.course-dialog-close{width:40px;height:40px;border:0;border-radius:50%;background:#f0f4f2;color:#25334a;font-size:1.8rem;line-height:1}
+.course-dialog-shell iframe{display:block;width:100%;height:100%;flex:1;border:0;background:#f5fbf8}
+body.dark .course-promo-banner{background:linear-gradient(115deg,#4e4228,#244b43 48%,#293e5b);border-color:#41556b;color:#f2f5fb}
+body.dark .course-promo-copy p{color:#d0dce5}
+body.dark .course-promo-copy strong{color:#8ce0bd}
+body.dark .course-dialog-head{background:#202c3d;color:#f2f5fb;border-color:#34465a}
+body.dark .course-dialog-close{background:#34465a;color:#fff}
+@media(max-width:760px){.course-promo-banner{grid-template-columns:88px minmax(0,1fr);gap:14px;padding:17px;border-radius:22px}.course-promo-art{height:90px;font-size:2.5rem}.course-promo-art span:nth-child(2){font-size:1.5rem}.course-promo-art span:nth-child(3){font-size:1.35rem}.course-promo-button{grid-column:1/-1;width:100%}.courses-catalog-dialog{width:100vw;height:100dvh;max-height:100dvh;max-width:none;border-radius:0}.course-dialog-head{padding:10px 13px}}
