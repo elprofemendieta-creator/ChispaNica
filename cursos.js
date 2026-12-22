@@ -23,7 +23,7 @@
   if(!base||!key){count.textContent='';grid.innerHTML='<div class="catalog-error">No se pudo conectar con el catálogo. Intenta nuevamente más tarde.</div>';return}
   try{
    const url=new URL(base+'/rest/v1/courses');url.searchParams.set('select','id,title,category,short_description,description,audience,outcomes,modality,price,image_url,video_url,enrollment_url,sort_order,created_at');url.searchParams.set('status','eq.published');url.searchParams.set('order','sort_order.asc,created_at.desc');
-   const response=await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json','Cache-Control':'no-cache'}});
+   const response=await fetch(url,{headers:{apikey:key,Accept:'application/json','Cache-Control':'no-cache'}});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const rows=await response.json();count.textContent=rows.length+' '+(rows.length===1?'curso':'cursos');
    grid.innerHTML=rows.map(card).join('');empty.hidden=rows.length>0;
