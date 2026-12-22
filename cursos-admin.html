@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#dff7ef"><title>Administrar cursos | Chispa Nica</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=admin-tools-20261218d"><link rel="stylesheet" href="cursos.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body class="admin-body"><header class="admin-top"><a class="brand" href="index.html">⚡ Chispa Nica</a><span>Administración de cursos</span><a href="cursos.html" target="_blank">🎓 Ver catálogo ↗</a><a href="admin.html">← Panel principal</a></header>
+<main class="admin-wrap">
+<section id="course-admin-login" class="admin-login"><h1>🔐 Acceso administrativo</h1><p>Ingresa con la cuenta autorizada como administradora de Chispa Nica.</p><form id="course-login-form"><label>Correo<input id="course-admin-email" type="email" autocomplete="username" required></label><label>Contraseña<input id="course-admin-password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary">Entrar</button></form><p id="course-login-message" class="admin-msg">No se permite crear administradores desde esta página.</p></section>
+<section id="course-admin-app" hidden>
+ <div class="admin-heading"><div><span class="section-kicker">CENTRO DE APRENDIZAJE</span><h1>🎓 Administración de cursos</h1><p>Añade cursos, prepara sus fichas y publícalos en el catálogo.</p></div><button id="course-admin-logout" class="btn btn-outline">Cerrar sesión</button></div>
+ <div class="admin-panel"><div class="course-admin-heading"><div><h2 id="course-form-title">➕ Añadir un curso</h2><p>Completa la información que verá el público antes de escribirte por WhatsApp.</p></div><span class="course-admin-note">Los cambios se guardan en Supabase.</span></div>
+ <form id="course-form" class="admin-form">
+  <input type="hidden" id="course-id">
+  <label>Nombre del curso<input id="course-title" maxlength="140" required placeholder="Ej. Programación creativa con Scratch"></label>
+  <label>Tema o categoría<input id="course-category" maxlength="80" required placeholder="Ej. Programación, tecnología, habilidades"></label>
+  <label class="wide">Descripción breve / gancho<input id="course-short" maxlength="220" required placeholder="¿Qué hará que alguien quiera aprender esto?"></label>
+  <label class="wide">Descripción completa<textarea id="course-description" rows="4" placeholder="Explica qué ofrece el curso y cómo se desarrolla."></textarea></label>
+  <label>¿A quién va dirigido?<input id="course-audience" maxlength="140" placeholder="Ej. Niños, jóvenes, docentes o principiantes"></label>
+  <label>Modalidad<input id="course-modality" maxlength="100" value="En línea y a tu ritmo"></label>
+  <label class="wide">¿Qué aprenderá? (un beneficio por línea)<textarea id="course-outcomes" rows="4" placeholder="Crear videojuegos&#10;Diseñar animaciones&#10;Desarrollar pensamiento lógico"></textarea></label>
+  <label>Precio (C$)<input id="course-price" type="number" min="0" step="0.01" value="0"></label>
+  <label>Orden de aparición<input id="course-order" type="number" step="1" value="0"></label>
+  <label class="wide">Imagen por enlace (opcional)<input id="course-image-url" type="url" placeholder="https://..."></label>
+  <label class="wide">O subir imagen<input id="course-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Máximo 8 MB. Si eliges archivo, tendrá prioridad sobre el enlace.</small></label>
+  <div class="course-image-preview" id="course-image-preview"><span>🖼️ Vista previa de la imagen</span></div>
+  <label class="wide">Video de presentación (enlace opcional)<input id="course-video-url" type="url" placeholder="Enlace de YouTube, Vimeo o video MP4"></label>
+  <label class="wide">Enlace al aula o inscripción (opcional)<input id="course-enrollment-url" type="url" placeholder="https://..."></label>
+  <label>Estado<select id="course-status"><option value="draft">Borrador (no visible)</option><option value="published">Publicado (visible al público)</option><option value="hidden">Oculto</option></select></label>
+  <div class="course-admin-actions"><button class="btn btn-primary" id="course-save-button">Guardar curso</button><button type="button" class="btn btn-outline" id="course-form-reset">Limpiar formulario</button></div>
+  <p id="course-form-message" class="admin-msg wide"></p>
+ </form></div>
+ <div class="admin-panel"><div class="course-admin-heading"><div><h2>📚 Cursos registrados</h2><p>Desde aquí puedes editar, publicar, ocultar o eliminar cada curso.</p></div><span id="course-admin-count" class="course-admin-note">Cargando…</span></div><div id="course-admin-list" class="admin-list"></div></div>
+</section>
+</main>
+<script src="config.js"></script><script src="cursos-admin.js?v=course-admin-20261222"></script>
+</body></html>
