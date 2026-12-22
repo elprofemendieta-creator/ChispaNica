@@ -1,4 +1,4 @@
-const CACHE='chispa-nica-v31';
+const CACHE='chispa-nica-v32';
 const CORE=['/','/index.html','/styles.css','/app.js','/config.js','/manifest.json','/cursos.html','/cursos.css','/cursos.js','/cursos-admin.html','/cursos-admin.css','/cursos-admin.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.allSettled(CORE.map(path=>cache.add(path)));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
