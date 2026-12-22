@@ -116,3 +116,48 @@ body.dark .word-cell{background:#30465a;color:#f5f8fc;border-color:#4b6577}body.
  .maze-grid{width:100%}
 }
 body.dark .maze-cell.wall-top,body.dark .maze-cell.wall-bottom,body.dark .maze-cell.wall-left,body.dark .maze-cell.wall-right{border-color:#dce8f4}
+
+
+/* Tienda: miniaturas centradas y vista ampliada completa al tocar */
+.product-media img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center center;
+  margin:auto;
+}
+.product-card .product-media{cursor:zoom-in}
+.product-dialog{
+  width:min(94vw,760px);
+  max-width:760px;
+  max-height:92vh;
+}
+.product-dialog .modal-box{
+  max-height:90vh;
+  overflow-y:auto;
+}
+.product-dialog .product-media{
+  width:100%;
+  height:min(68vh,620px);
+  min-height:220px;
+  margin:0 auto 14px;
+  display:grid;
+  place-items:center;
+  background:#f4f7f6;
+}
+.product-dialog .product-media img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center center;
+}
+@media(max-width:650px){
+  .product-grid .product-media,
+  .home-product-grid .product-media{height:155px}
+  .product-dialog .product-media{
+    height:min(62vh,520px);
+    min-height:200px;
+  }
+}
