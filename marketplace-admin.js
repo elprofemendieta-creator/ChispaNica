@@ -109,17 +109,34 @@ async function loadDashboard(){
   db.from('products').select('id',{count:'exact',head:true}).eq('active',true).gt('stock',0),
   db.from('auctions').select('id',{count:'exact',head:true}).eq('status','active')
  ]);
- let salesQuery=db.from('sales').select('total,cost_total,profit_total,created_at');
- if(from)salesQuery=salesQuery.gte('created_at',from+'T00:00:00');
- if(to)salesQuery=salesQuery.lt('created_at',new Date(new Date(to+'T00:00:00').getTime()+86400000).toISOString());
- const salesRes=await salesQuery;
- const error=productsRes.error||auctionsRes.error||salesRes.error;
- if(error){msg('market-kpi-msg','No se pudo cargar el resumen: '+error.message,'error');return}
- const rows=salesRes.data||[];
+ let salesQuery=db.from('sales').select('vendor_id,total,cost_total,profit_total,created_at');
+ let paymentsQuery=db.from('vendor_subscription_payments').select('vendor_id,amount_received,paid_at');
+ if(from){
+  const startAt=new Date(from+'T00:00:00-06:00').toISOString();
+  salesQuery=salesQuery.gte('created_at',startAt);
+  paymentsQuery=paymentsQuery.gte('paid_at',from);
+ }
+ if(to){
+  const next=new Date(to+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);
+  const endAt=next.toISOString().slice(0,10)+'T00:00:00-06:00';
+  salesQuery=salesQuery.lt('created_at',new Date(endAt).toISOString());
+  paymentsQuery=paymentsQuery.lte('paid_at',to);
+ }
+ const [salesRes,paymentsRes]=await Promise.all([salesQuery,paymentsQuery]);
+ const error=productsRes.error||auctionsRes.error||salesRes.error||paymentsRes.error;
+ if(error){msg('market-kpi-msg','No se pudo cargar el informe: '+error.message,'error');return}
+ const rows=salesRes.data||[],payments=paymentsRes.data||[];
  const total=rows.reduce((n,s)=>n+Number(s.total||0),0),cost=rows.reduce((n,s)=>n+Number(s.cost_total||0),0),profit=rows.reduce((n,s)=>n+Number(s.profit_total||0),0);
- $('market-kpis').innerHTML='<article><b>'+vendors.filter(v=>v.status==='active').length+'</b><span>Vendedores activos</span></article><article><b>'+Number(productsRes.count||0)+'</b><span>Productos públicos</span></article><article><b>'+Number(auctionsRes.count||0)+'</b><span>Subastas activas</span></article><article><b>C$ '+total.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span>Ventas del período</span></article>';
+ $('market-kpis').innerHTML='<article><b>'+vendors.filter(v=>v.status==='active').length+'</b><span>Vendedores activos (actual)</span></article><article><b>'+Number(productsRes.count||0)+'</b><span>Productos públicos (actual)</span></article><article><b>'+Number(auctionsRes.count||0)+'</b><span>Subastas activas (actual)</span></article><article><b>C$ '+total.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span>Ventas del período</span></article>';
  const period=(from||'Inicio')+' al '+(to||'Hoy');
- msg('market-kpi-msg','Período: '+period+'. '+rows.length+' ventas · Costos: C$ '+cost.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+' · Ganancia bruta registrada: C$ '+profit.toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})+'. Los indicadores de vendedores, productos y subastas muestran el estado actual.');
+ const money=n=>'C$ '+Number(n||0).toLocaleString('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2});
+ const detail=vendors.map(v=>{
+  const vs=rows.filter(s=>s.vendor_id===v.id),vp=payments.filter(p=>p.vendor_id===v.id);
+  const sold=vs.reduce((n,s)=>n+Number(s.total||0),0),vcost=vs.reduce((n,s)=>n+Number(s.cost_total||0),0),vprofit=vs.reduce((n,s)=>n+Number(s.profit_total||0),0),received=vp.reduce((n,p)=>n+Number(p.amount_received||0),0);
+  return {name:v.store_name||v.display_name||'Vendedor',status:v.status==='active'?'Activo':'Suspendido',count:vs.length,sold,vcost,vprofit,received,payments:vp.length};
+ }).sort((a,b)=>b.sold-a.sold);
+ $('vendor-report').innerHTML=detail.length?'<div style="overflow-x:auto"><table class="admin-table" style="width:100%;border-collapse:collapse;min-width:760px"><thead><tr><th>Vendedor</th><th>Estado</th><th>Ventas</th><th>Ingresos por ventas</th><th>Costos</th><th>Ganancia</th><th>Pagos recibidos</th></tr></thead><tbody>'+detail.map(v=>'<tr><td>'+safe(v.name)+'</td><td>'+safe(v.status)+'</td><td>'+v.count+'</td><td>'+money(v.sold)+'</td><td>'+money(v.vcost)+'</td><td>'+money(v.vprofit)+'</td><td>'+money(v.received)+' ('+v.payments+')</td></tr>').join('')+'</tbody></table></div><p><strong>Totales del período:</strong> '+rows.length+' ventas · '+money(total)+' en ventas · '+money(cost)+' en costos · '+money(profit)+' de ganancia · '+money(payments.reduce((n,p)=>n+Number(p.amount_received||0),0))+' en mensualidades recibidas.</p>':'<div class="vendor-empty">No hay vendedores registrados para mostrar.</div>';
+ msg('market-kpi-msg','Período: '+period+'. Ventas y pagos se filtran por fecha. Los indicadores de vendedores activos, productos y subastas muestran el estado actual.');
 }
 function fillCalendarVendors(){
  const select=$('calendar-vendor'),old=select.value;
