@@ -41,9 +41,10 @@ begin
     end if;
   end if;
 
-  if jsonb_typeof(p_items) is distinct from 'array'
-     or jsonb_array_length(p_items) < 1
-     or jsonb_array_length(p_items) > 60 then
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'El carrito debe ser una lista de productos';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 60 then
     raise exception 'El carrito debe contener entre 1 y 60 productos';
   end if;
 
@@ -59,7 +60,7 @@ begin
     raise exception 'Hay productos con cantidad o precio inválido';
   end if;
 
-  if p_payment_method not in ('cash','credit') then
+  if coalesce(p_payment_method,'') not in ('cash','credit') then
     raise exception 'Forma de pago inválida';
   end if;
   if p_payment_method = 'credit'
