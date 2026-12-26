@@ -1,5 +1,7 @@
 -- Chispa Nica: punto de venta multivendedor con carrito atómico.
--- Aplicar únicamente al proyecto DEV Nica. No modifica la estructura de tablas.
+-- Solo usa el esquema existente. La función calcula precio y costo desde la base,
+-- valida pertenencia/estado de tienda y actualiza inventario en una transacción.
+
 create or replace function public.pos_register_sale(
   p_items jsonb,
   p_payment_method text default 'cash',
@@ -9,14 +11,14 @@ create or replace function public.pos_register_sale(
 ) returns jsonb
 language plpgsql
 security definer
-set search_path = pg_catalog, public
+set search_path = ''
 as $$
 declare
   v_vendor uuid;
   v_is_owner boolean := false;
   v_product public.products%rowtype;
   v_input record;
-  v_customer uuid;
+  v_customer uuid := null;
   v_sale uuid;
   v_cost numeric(12,2);
   v_total numeric(12,2) := 0;
@@ -53,11 +55,10 @@ begin
     from jsonb_array_elements(p_items) as x(value)
     where jsonb_typeof(value) is distinct from 'object'
        or nullif(value->>'product_id','') is null
-       or coalesce(value->>'quantity','') !~ '^[0-9]+$'
+       or coalesce(value->>'quantity','') !~ '^[0-9]{1,6}$'
        or (value->>'quantity')::integer <= 0
-       or coalesce(value->>'unit_price','') !~ '^[0-9]+(\.[0-9]{1,2})?$'
   ) then
-    raise exception 'Hay productos con cantidad o precio inválido';
+    raise exception 'Hay productos con cantidad inválida';
   end if;
 
   if coalesce(p_payment_method,'') not in ('cash','credit') then
@@ -68,24 +69,20 @@ begin
     raise exception 'El crédito requiere nombre y celular';
   end if;
 
-  -- Bloquea los productos en orden estable y valida el stock antes de escribir.
+  -- Bloquea los productos en orden estable y calcula con precios/costos reales.
   for v_input in
     select (value->>'product_id')::uuid as product_id,
-           sum((value->>'quantity')::integer)::integer as quantity,
-           min((value->>'unit_price')::numeric) as unit_price,
-           max((value->>'unit_price')::numeric) as max_unit_price
+           sum((value->>'quantity')::integer)::integer as quantity
     from jsonb_array_elements(p_items) as x(value)
     group by (value->>'product_id')::uuid
     order by (value->>'product_id')::uuid
   loop
-    if v_input.unit_price <> v_input.max_unit_price then
-      raise exception 'El mismo producto tiene precios diferentes en el carrito';
-    end if;
     select * into v_product
       from public.products
       where id = v_input.product_id
         and vendor_id is not distinct from v_vendor
       for update;
+
     if not found or not v_product.active then
       raise exception 'Producto no encontrado o no disponible en tu tienda';
     end if;
@@ -93,18 +90,18 @@ begin
       raise exception 'Existencias insuficientes para %. Disponibles: %',
         v_product.name, v_product.stock;
     end if;
-    if v_is_owner then
-      v_cost := coalesce(v_product.cost_price,0);
-    else
-      select coalesce(cost_price,0) into v_cost
-        from public.product_costs where product_id = v_product.id;
-      v_cost := coalesce(v_cost,0);
-    end if;
-    v_total := v_total + (v_input.quantity * v_input.unit_price);
+
+    select coalesce(pc.cost_price,0) into v_cost
+      from public.product_costs pc
+      where pc.product_id = v_product.id;
+    v_cost := coalesce(v_cost,0);
+
+    v_total := v_total + (v_input.quantity * v_product.price);
     v_cost_total := v_cost_total + (v_input.quantity * v_cost);
   end loop;
 
   v_profit := v_total - v_cost_total;
+
   if p_payment_method = 'credit' then
     v_paid := 0;
     v_due := v_total;
@@ -131,14 +128,13 @@ begin
     paid_amount,balance_due,created_by,due_date
   ) values (
     v_vendor,v_customer,p_payment_method,v_total,v_cost_total,v_profit,
-    v_paid,v_due,auth.uid(),case when p_payment_method='credit' then p_due_date else null end
+    v_paid,v_due,auth.uid(),
+    case when p_payment_method='credit' then p_due_date else null end
   ) returning id into v_sale;
 
-  -- Una sola cabecera de venta y una línea por producto, dentro de la misma transacción.
   for v_input in
     select (value->>'product_id')::uuid as product_id,
-           sum((value->>'quantity')::integer)::integer as quantity,
-           min((value->>'unit_price')::numeric) as unit_price
+           sum((value->>'quantity')::integer)::integer as quantity
     from jsonb_array_elements(p_items) as x(value)
     group by (value->>'product_id')::uuid
     order by (value->>'product_id')::uuid
@@ -148,33 +144,30 @@ begin
       where id = v_input.product_id
         and vendor_id is not distinct from v_vendor
       for update;
-    if v_is_owner then
-      v_cost := coalesce(v_product.cost_price,0);
-    else
-      select coalesce(cost_price,0) into v_cost
-        from public.product_costs where product_id = v_product.id;
-      v_cost := coalesce(v_cost,0);
-    end if;
+
+    select coalesce(pc.cost_price,0) into v_cost
+      from public.product_costs pc
+      where pc.product_id = v_product.id;
+    v_cost := coalesce(v_cost,0);
 
     insert into public.sale_items(
       sale_id,product_id,product_name,quantity,unit_cost,unit_price,subtotal,profit
     ) values (
-      v_sale,v_product.id,v_product.name,v_input.quantity,v_cost,v_input.unit_price,
-      v_input.quantity*v_input.unit_price,
-      (v_input.quantity*v_input.unit_price)-(v_input.quantity*v_cost)
+      v_sale,v_product.id,v_product.name,v_input.quantity,v_cost,v_product.price,
+      v_input.quantity*v_product.price,
+      (v_input.quantity*v_product.price)-(v_input.quantity*v_cost)
     );
 
     v_new_stock := v_product.stock - v_input.quantity;
     update public.products set stock=v_new_stock,updated_at=now()
       where id=v_product.id;
 
-    if not v_is_owner then
-      insert into public.inventory_movements(
-        vendor_id,product_id,movement_type,quantity_delta,unit_cost,reference_id,created_by
-      ) values (
-        v_vendor,v_product.id,'sale',-v_input.quantity,v_cost,v_sale,auth.uid()
-      );
-    end if;
+    -- Registrar movimiento tanto para el inventario del dueño como el del vendedor.
+    insert into public.inventory_movements(
+      vendor_id,product_id,movement_type,quantity_delta,unit_cost,reference_id,created_by
+    ) values (
+      v_vendor,v_product.id,'sale',-v_input.quantity,v_cost,v_sale,auth.uid()
+    );
 
     v_stock_result := v_stock_result || jsonb_build_array(
       jsonb_build_object('product_id',v_product.id,'new_stock',v_new_stock)
