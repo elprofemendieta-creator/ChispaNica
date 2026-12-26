@@ -9,6 +9,49 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:18px 18px 46px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;font-weight:950}.logo{width:42px;height:42px;display:grid;place-items:center;background:linear-gradient(135deg,#14986b,#52c79c);border-radius:14px;color:white;font-size:1.35rem}.muted{color:var(--muted)}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:850}.primary{background:linear-gradient(120deg,#14986b,#32b889);color:white}.soft{background:white;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0ed;color:#a73d34;border:1px solid #f3d2cc}.btn:disabled{opacity:.55;cursor:wait}.login{width:min(440px,100%);margin:8vh auto;background:#fff;border:1px solid var(--line);border-radius:23px;padding:27px;box-shadow:var(--shadow)}.login h1{margin:0 0 7px}.field{display:grid;gap:6px;font-size:.9rem;font-weight:800;margin:13px 0}.field input,.field select,.search{width:100%;padding:12px 13px;border:1px solid #cddfd5;border-radius:12px;background:#fff;outline:none}.field input:focus,.search:focus{border-color:#36ad82;box-shadow:0 0 0 3px #36ad821c}.wide{width:100%}.msg{min-height:22px;font-size:.9rem;color:#a33b34}.header{background:linear-gradient(120deg,#fff,#effaf4 70%,#eef5ff);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.header h1{font-size:clamp(1.35rem,4vw,2rem);margin:4px 0}.kicker{font-size:.7rem;letter-spacing:.14em;font-weight:950;color:var(--green)}.header p{margin:0;color:var(--muted);font-size:.9rem}.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.tab{background:white;border:1px solid var(--line);padding:10px 16px;border-radius:30px;font-weight:850;color:#52685e}.tab.active{background:#183d31;color:white;border-color:#183d31}.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 7px 20px rgba(31,75,57,.035)}.panel h2{font-size:1.05rem;margin:0 0 12px}.search-wrap{position:relative;margin-bottom:13px}.search{padding-left:42px}.search-icon{position:absolute;left:14px;top:11px;font-size:1.1rem;color:var(--muted)}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.product{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-width:0}.product button{border:0;background:transparent;text-align:left;padding:0;color:inherit;display:flex;flex-direction:column;height:100%}.product img,.placeholder{width:100%;aspect-ratio:1.15/1;object-fit:contain;background:#f8fbf9}.placeholder{display:grid;place-items:center;font-size:2rem;color:#8da49a}.product-info{padding:10px;display:grid;gap:4px}.product-name{font-weight:850;font-size:.9rem;line-height:1.25}.price{color:var(--green);font-weight:950}.stock{font-size:.75rem;color:var(--muted)}.add{font-size:.78rem;font-weight:900;color:var(--blue);margin-top:3px}.cart{position:sticky;top:12px}.cart-empty{padding:26px 8px;text-align:center;color:var(--muted);border:1px dashed #d4e4db;border-radius:13px}.cart-list{display:grid;gap:9px;max-height:43vh;overflow:auto}.cart-item{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid #edf2ef;padding:8px 0}.cart-item img{width:50px;height:50px;object-fit:contain;border-radius:9px;background:#f6faf7}.cart-name{font-size:.84rem;font-weight:850}.cart-price{font-size:.78rem;color:var(--muted)}.qty{display:flex;align-items:center;gap:5px}.qty button{width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:900}.qty b{min-width:17px;text-align:center}.total{display:flex;justify-content:space-between;align-items:center;padding:15px 0;margin-top:9px;border-top:1px solid var(--line);font-weight:900}.total strong{font-size:1.45rem;color:var(--green)}.mode-note{background:#f1f8f4;color:#577367;border-radius:11px;padding:10px 12px;font-size:.82rem;line-height:1.45;margin-bottom:10px}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.details[hidden]{display:none}.details .field{margin:10px 0}.history{margin-top:16px}.history-list{display:grid;gap:8px}.sale-row{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;font-size:.85rem}.sale-row strong{display:block}.sale-row small{color:var(--muted)}.suspended{padding:14px;border-radius:13px;background:#fff4e5;border:1px solid #f2d9aa;color:#805a1b;margin-bottom:14px}.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;color:var(--muted);font-size:.82rem}.badge{display:inline-flex;padding:5px 9px;border-radius:30px;background:#e8f7f0;color:#13815c;font-size:.73rem;font-weight:900}.no-results{padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}[hidden]{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.cart{position:static}.cart-list{max-height:none}.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.shell{padding:12px 11px 34px}.header{align-items:flex-start;padding:16px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.panel{padding:13px}.top .brand span:last-child{font-size:.9rem}.header .btn{padding:9px 10px;font-size:.8rem}.cart-item{grid-template-columns:44px minmax(0,1fr) auto}.cart-item img{width:44px;height:44px}.footer{align-items:flex-start;flex-direction:column}}
+
+/* Identidad visual destacada para la caja registradora */
+body{background:radial-gradient(circle at 0 0,#d9f5e8 0,transparent 28%),radial-gradient(circle at 100% 12%,#dcecff 0,transparent 24%),#f1f7f4}
+.welcome{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 25px;margin:0 0 17px;border-radius:23px;color:#fff;background:linear-gradient(118deg,#123d31 0%,#137c5a 58%,#278ec1 115%);box-shadow:0 17px 36px rgba(17,91,65,.19)}
+.welcome:after{content:"";position:absolute;width:210px;height:210px;border:28px solid rgba(255,255,255,.09);border-radius:50%;right:9%;top:-125px}
+.welcome-copy{position:relative;z-index:1}.welcome .eyebrow{font-size:.68rem;letter-spacing:.18em;font-weight:950;color:#a9f1d0}.welcome h2{font-size:clamp(1.45rem,4vw,2.15rem);line-height:1.08;margin:7px 0}.welcome p{margin:0;color:#d8f5e9;font-size:.9rem}.welcome-mark{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 62px;width:62px;height:62px;border-radius:20px;background:#ffffff20;border:1px solid #ffffff35;font-size:2rem;box-shadow:inset 0 1px #ffffff35}
+.header{box-shadow:0 10px 28px rgba(31,75,57,.07)}
+.tabs{padding:5px;border-radius:16px;background:#e5f1eb;width:max-content;max-width:100%}
+.tab{border:1px solid transparent;transition:.18s}
+.tab.active{background:linear-gradient(120deg,#143e32,#15966b);box-shadow:0 7px 16px #15966b35}
+.panel{border-radius:21px;box-shadow:0 12px 30px rgba(27,76,57,.07)}
+.panel h2{font-size:1.08rem;letter-spacing:-.02em}
+.search{border-radius:15px;background:#fbfefc;padding-top:14px;padding-bottom:14px}
+.product{border-radius:18px;box-shadow:0 5px 15px rgba(30,70,52,.045);transition:transform .18s,border-color .18s,box-shadow .18s}
+.product:hover{transform:translateY(-3px);border-color:#83cfad;box-shadow:0 12px 22px rgba(30,100,70,.12)}
+.product img,.placeholder{aspect-ratio:1.08/1;background:linear-gradient(145deg,#f8fcf9,#edf7f1)}
+.product-info{padding:12px;gap:6px}
+.product-name{min-height:2.25em}
+.price{font-size:1.02rem;letter-spacing:-.02em}
+.add{display:inline-flex;align-self:start;padding:5px 9px;border-radius:20px;background:#e9f8f0;color:#12845e}
+.cart{border:1px solid #cfe8db;background:linear-gradient(180deg,#fbfffc,#fff 38%);box-shadow:0 14px 32px rgba(27,91,62,.09)}
+.cart h2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cart .badge{background:#dff7eb;color:#08734f}
+.total{border-top:1px dashed #c9e2d4}
+.total strong{font-size:1.75rem;letter-spacing:-.04em}
+#finish{padding:15px 18px;font-size:1rem;background:linear-gradient(110deg,#08764f,#19b77e);box-shadow:0 9px 20px #15966b30}
+#finish:not(:disabled):active{transform:translateY(1px)}
+.btn{transition:transform .15s,filter .15s}
+.btn:not(:disabled):hover{filter:brightness(1.04)}
+.login{border-radius:26px;box-shadow:0 20px 55px rgba(28,76,58,.13)}
+.login h1{font-size:1.8rem;letter-spacing:-.04em}
+@media(max-width:560px){
+ .welcome{padding:19px 18px;border-radius:19px;margin-bottom:13px}
+ .welcome-mark{width:49px;height:49px;flex-basis:49px;border-radius:15px;font-size:1.6rem}
+ .welcome p{max-width:255px;font-size:.82rem}
+ .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .tab{padding:11px 8px;font-size:.83rem}
+ .product-info{padding:10px}
+ .product-name{font-size:.86rem}
+ .price{font-size:.98rem}
+ .cart{border-color:#bfe2ce}
+}
+
 </style>
 </head>
 <body>
@@ -16,6 +59,7 @@
 <header class="top"><div class="brand"><span class="logo">⚡</span><span>CHISPA NICA<br><small class="muted">Punto de venta</small></span></div><a class="btn soft" href="centro-control.html" id="back-link" hidden>Centro de Control</a></header>
 <section id="login" class="login"><div class="kicker">CAJA REGISTRADORA</div><h1>Iniciar sesión</h1><p class="muted">Cada cuenta verá únicamente los productos y las ventas de su propia tienda.</p><form id="login-form"><label class="field">Correo electrónico<input id="email" type="email" autocomplete="username" required></label><label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button id="login-btn" class="btn primary wide">Entrar a mi caja</button></form><p id="login-msg" class="msg" aria-live="polite"></p></section>
 <main id="app" hidden>
+<section class="welcome"><div class="welcome-copy"><div class="eyebrow">CHISPA NICA · VENTAS</div><h2>¡Hoy es un buen día para vender!</h2><p>Busca tus productos, arma el carrito y registra tu venta en segundos.</p></div><div class="welcome-mark">⚡</div></section>
 <section class="header"><div><div class="kicker">PUNTO DE VENTA</div><h1 id="store-name">Mi caja</h1><p id="store-subtitle">Selecciona productos para comenzar.</p></div><button id="logout" class="btn soft">Salir</button></section>
 <div id="suspended-note" class="suspended" hidden>Tu tienda está suspendida. Puedes consultar el historial, pero no registrar nuevas ventas.</div>
 <div class="tabs"><button class="tab active" data-mode="quick">⚡ Venta rápida</button><button class="tab" data-mode="detailed">🧾 Venta detallada</button></div>
@@ -46,12 +90,11 @@ async function openSession(s){session=s;role=s.user.app_metadata?.role;if(role!=
  const suspended=role==='seller'&&vendor.status!=='active';$('suspended-note').hidden=!suspended;$('finish').disabled=suspended;
  await Promise.all([loadProducts(),loadHistory()]);
 }
-async function loadProducts(){let q=db.from('products').select('id,name,category,price,stock,image_url,active,cost_price').eq('active',true).gt('stock',0).order('name');
+async function loadProducts(){let q=db.from('products').select('id,name,category,price,stock,image_url,active').eq('active',true).gt('stock',0).order('name');
  q=role==='admin'?q.is('vendor_id',null):q.eq('vendor_id',vendor.id);
  const {data,error}=await q;if(error)throw error;
  const rows=data||[];
- if(role==='seller'){const ids=rows.map(p=>p.id);if(ids.length){const {data:costs,error:ce}=await db.from('product_costs').select('product_id,cost_price').in('product_id',ids);if(ce)throw ce;const map=Object.fromEntries((costs||[]).map(x=>[x.product_id,Number(x.cost_price||0)]));products=rows.map(p=>({...p,cost_price:map[p.id]||0}))}else products=[]}
- else products=rows.map(p=>({...p,cost_price:Number(p.cost_price||0)}));
+ const ids=rows.map(p=>p.id);let costMap={};if(ids.length){const {data:costs,error:ce}=await db.from('product_costs').select('product_id,cost_price').in('product_id',ids);if(ce)throw ce;costMap=Object.fromEntries((costs||[]).map(x=>[x.product_id,Number(x.cost_price||0)]))}products=rows.map(p=>({...p,cost_price:costMap[p.id]||0}));
  for(const [id,item] of cart){const fresh=products.find(p=>p.id===id);if(!fresh)cart.delete(id);else if(item.qty>fresh.stock)item.qty=fresh.stock}
  renderProducts();renderCart();
 }
@@ -65,7 +108,7 @@ async function finishSale(){if(busy)return;const items=Array.from(cart.values())
  const credit=mode==='detailed'&&$('payment-method').value==='credit';if(credit&&(!$('customer-name').value.trim()||!$('customer-phone').value.trim()))return say('Para vender al crédito necesitas nombre y celular del cliente.');
  for(const x of items){const p=products.find(y=>y.id===x.id);if(!p||x.qty>p.stock)return say('Las existencias cambiaron para '+x.name+'. Actualiza los productos antes de continuar.')}
  busy=true;$('finish').disabled=true;$('finish').textContent='Registrando venta…';say('Procesando venta y actualizando inventario…');
- try{const payload={p_items:items.map(x=>({product_id:x.id,quantity:x.qty,unit_price:x.price})),p_payment_method:credit?'credit':'cash',p_customer_name:credit?$('customer-name').value.trim():null,p_customer_phone:credit?$('customer-phone').value.trim():null,p_due_date:credit?($('due-date').value||null):null};
+ try{const payload={p_items:items.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:credit?'credit':'cash',p_customer_name:credit?$('customer-name').value.trim():null,p_customer_phone:credit?$('customer-phone').value.trim():null,p_due_date:credit?($('due-date').value||null):null};
  const {data,error}=await db.rpc('pos_register_sale',payload);if(error)throw error;
  cart.clear();$('search').value='';$('payment-method').value='cash';$('customer-name').value='';$('customer-phone').value='';$('due-date').value='';setMode('quick');
  await Promise.all([loadProducts(),loadHistory()]);
