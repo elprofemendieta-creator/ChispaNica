@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e8f7f2"><meta name="robots" content="noindex,nofollow">
+<title>Centro de Control | Chispa Nica</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--ink:#18352c;--muted:#688078;--line:#dcece5;--paper:#f4faf7;--white:#fff;--blue:#3279c8;--green:#15966b;--shadow:0 18px 50px rgba(28,76,58,.09)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#d9f4e8 0,transparent 32%),radial-gradient(circle at 100% 10%,#e1efff 0,transparent 28%),var(--paper);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh}
+button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 30px));margin:auto;padding:24px 0 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:11px;font-weight:950;font-size:1.1rem}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#16a875,#58c8a0);display:grid;place-items:center;color:#fff;font-size:1.45rem;box-shadow:0 9px 22px #15966b33}.top small{color:var(--muted);font-weight:700}.login{width:min(440px,100%);margin:7vh auto 0;background:#fff;border:1px solid var(--line);border-radius:25px;padding:30px;box-shadow:var(--shadow)}.login h1{margin:0 0 8px;font-size:1.65rem}.sub{color:var(--muted);line-height:1.55}.field{display:grid;gap:7px;margin:16px 0;font-weight:750}.field input{width:100%;padding:13px 14px;border:1px solid #ccdfd5;border-radius:13px;background:#fbfefc;outline:none}.field input:focus{border-color:#46b78d;box-shadow:0 0 0 3px #46b78d20}.btn{border:0;border-radius:13px;padding:12px 17px;font-weight:850;cursor:pointer}.primary{background:linear-gradient(120deg,#14986b,#31b889);color:white;box-shadow:0 8px 18px #14986b26}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.55;cursor:wait}.wide{width:100%}.msg{min-height:24px;color:#a33a32;font-size:.9rem;margin:12px 0 0}.hero{padding:30px;border:1px solid #d7ebe1;border-radius:25px;background:linear-gradient(120deg,#fff,#f1fbf6 62%,#edf5ff);box-shadow:var(--shadow);margin-bottom:23px}.eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:950;color:#16845e}.hero h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:8px 0}.hero p{margin:0;color:var(--muted);max-width:650px;line-height:1.6}.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:27px 2px 14px}.section-title h2{margin:0;font-size:1.15rem}.section-title span{font-size:.83rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px;min-height:166px;box-shadow:0 8px 22px rgba(28,76,58,.045);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.card-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:1.55rem;background:#e8f7f0;margin-bottom:13px}.card h3{margin:0 0 6px;font-size:1.02rem}.card p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.45;flex:1}.card a{margin-top:17px;text-decoration:none;color:#13865f;font-weight:900;font-size:.9rem}.card a:after{content:" ↗"}.card.disabled{opacity:.62;background:#f8fbf9}.card.disabled .card-icon{background:#eef2f0}.card.disabled p{flex:initial}.card.disabled small{margin-top:13px;color:#9a6c22;font-weight:800}.bottom{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:30px;color:var(--muted);font-size:.85rem}.bottom a{color:#16845e;font-weight:800;text-decoration:none}[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:23px}.card{padding:17px;min-height:175px}.top small{display:none}}
+@media(max-width:430px){.grid{grid-template-columns:1fr}.card{min-height:0}.wrap{width:min(100% - 22px,1120px)}.login{padding:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><span class="logo">⚡</span><span>CHISPA NICA<br><small>Centro privado de herramientas</small></span></div><small id="user-label">Acceso exclusivo del administrador</small></header>
+<section id="login" class="login">
+  <div class="eyebrow">ÁREA PRIVADA</div><h1>Centro de Control</h1><p class="sub">Inicia sesión con tu cuenta de administrador para abrir las herramientas internas de Chispa Nica.</p>
+  <form id="login-form"><label class="field">Correo electrónico<input id="email" type="email" autocomplete="username" required></label><label class="field">Contraseña<input id="password" type="password" autocomplete="current-password" required></label><button id="login-btn" class="btn primary wide">Entrar al Centro de Control</button></form>
+  <p id="login-msg" class="msg" role="status" aria-live="polite"></p>
+</section>
+<main id="dashboard" hidden>
+  <section class="hero"><div class="eyebrow">TU ESPACIO DE TRABAJO</div><h1>Todo Chispa Nica, en un solo lugar.</h1><p>Abre tus paneles de administración, gestiona vendedores y registra ventas sin tener que buscar enlaces sueltos.</p></section>
+  <div class="section-title"><h2>Administración y operaciones</h2><span>Accesos privados</span></div>
+  <section class="grid">
+    <article class="card"><div class="card-icon">🧭</div><h3>Administración principal</h3><p>Productos propios, inventario, clientes, créditos, ganancias, subastas y herramientas del dueño.</p><a href="admin.html">Abrir administración</a></article>
+    <article class="card"><div class="card-icon">🧾</div><h3>Punto de venta</h3><p>Caja registradora visual, venta rápida o detallada y búsqueda de productos.</p><a href="ventas.html">Abrir caja registradora</a></article>
+    <article class="card"><div class="card-icon">👥</div><h3>Gestión de vendedores</h3><p>Crear cuentas, consultar tiendas, registrar mensualidades y suspender o reactivar vendedores.</p><a href="marketplace-admin.html">Gestionar vendedores</a></article>
+    <article class="card"><div class="card-icon">🛍️</div><h3>Marketplace público</h3><p>Visita la tienda tal como la ven los clientes y revisa publicaciones.</p><a href="index.html">Ver Chispa Nica</a></article>
+    <article class="card"><div class="card-icon">🎓</div><h3>Portal académico</h3><p>Acceso al contenido académico que ya está publicado.</p><a href="cursos/academico.html">Abrir portal académico</a></article>
+    <article class="card disabled" aria-disabled="true"><div class="card-icon">📚</div><h3>Administración de cursos</h3><p>El repositorio actual no contiene todavía una página independiente de gestión de cursos.</p><small>Módulo pendiente de crear</small></article>
+  </section>
+  <div class="bottom"><span>Sesión protegida · Solo cuenta con rol administrador</span><button id="logout" class="btn outline">Cerrar sesión</button></div>
+</main>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),C=window.CHISPA_CONFIG||{};let db=null;
+function say(s){$('login-msg').textContent=s}
+function init(){if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY||!window.supabase)throw Error('No se pudo cargar la configuración de Supabase.');if(!db)db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return db}
+async function enter(session){if(!session)return;if(session.user.app_metadata?.role!=='admin'){await db.auth.signOut();$('dashboard').hidden=true;$('login').hidden=false;say('Acceso denegado. Esta página es exclusiva de la cuenta administradora.');return}$('login').hidden=true;$('dashboard').hidden=false;$('user-label').textContent=session.user.email||'Administrador'}
+$('login-form').addEventListener('submit',async e=>{e.preventDefault();const b=$('login-btn');b.disabled=true;say('Verificando acceso…');try{init();const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await enter(data.session)}catch(err){say(/invalid login credentials/i.test(err.message)?'Correo o contraseña incorrectos.':err.message||'No se pudo iniciar sesión.')}finally{b.disabled=false}});
+$('logout').addEventListener('click',async()=>{if(db)await db.auth.signOut();$('dashboard').hidden=true;$('login').hidden=false;$('password').value='';say('Sesión cerrada.')});
+try{init();db.auth.getSession().then(({data,error})=>{if(error)throw error;enter(data.session)}).catch(e=>say(e.message))}catch(e){say(e.message)}
+})();
+</script>
+</body></html>
