@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eaf8f2"><title>Punto de Venta | Chispa Nica</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
-<script>window.CHISPA_POS_CONFIG={SUPABASE_URL:"https://vrfdvythxysbhugrermx.supabase.co",SUPABASE_ANON_KEY:"sb_publishable_qomvhRRFkvrepVZkJgAJaw_JMLuWh_t"};</script>
+
 <style>
 :root{--ink:#18352c;--muted:#6d8178;--line:#deebe5;--bg:#f3f8f5;--green:#15966b;--blue:#347fc9;--red:#bd4c43;--shadow:0 14px 36px rgba(31,75,57,.08);}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:18px 18px 46px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:10px;font-weight:950}.logo{width:42px;height:42px;display:grid;place-items:center;background:linear-gradient(135deg,#14986b,#52c79c);border-radius:14px;color:white;font-size:1.35rem}.muted{color:var(--muted)}.btn{border:0;border-radius:12px;padding:11px 15px;font-weight:850}.primary{background:linear-gradient(120deg,#14986b,#32b889);color:white}.soft{background:white;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0ed;color:#a73d34;border:1px solid #f3d2cc}.btn:disabled{opacity:.55;cursor:wait}.login{width:min(440px,100%);margin:8vh auto;background:#fff;border:1px solid var(--line);border-radius:23px;padding:27px;box-shadow:var(--shadow)}.login h1{margin:0 0 7px}.field{display:grid;gap:6px;font-size:.9rem;font-weight:800;margin:13px 0}.field input,.field select,.search{width:100%;padding:12px 13px;border:1px solid #cddfd5;border-radius:12px;background:#fff;outline:none}.field input:focus,.search:focus{border-color:#36ad82;box-shadow:0 0 0 3px #36ad821c}.wide{width:100%}.msg{min-height:22px;font-size:.9rem;color:#a33b34}.header{background:linear-gradient(120deg,#fff,#effaf4 70%,#eef5ff);border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.header h1{font-size:clamp(1.35rem,4vw,2rem);margin:4px 0}.kicker{font-size:.7rem;letter-spacing:.14em;font-weight:950;color:var(--green)}.header p{margin:0;color:var(--muted);font-size:.9rem}.tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.tab{background:white;border:1px solid var(--line);padding:10px 16px;border-radius:30px;font-weight:850;color:#52685e}.tab.active{background:#183d31;color:white;border-color:#183d31}.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 7px 20px rgba(31,75,57,.035)}.panel h2{font-size:1.05rem;margin:0 0 12px}.search-wrap{position:relative;margin-bottom:13px}.search{padding-left:42px}.search-icon{position:absolute;left:14px;top:11px;font-size:1.1rem;color:var(--muted)}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.product{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;display:flex;flex-direction:column;min-width:0}.product button{border:0;background:transparent;text-align:left;padding:0;color:inherit;display:flex;flex-direction:column;height:100%}.product img,.placeholder{width:100%;aspect-ratio:1.15/1;object-fit:contain;background:#f8fbf9}.placeholder{display:grid;place-items:center;font-size:2rem;color:#8da49a}.product-info{padding:10px;display:grid;gap:4px}.product-name{font-weight:850;font-size:.9rem;line-height:1.25}.price{color:var(--green);font-weight:950}.stock{font-size:.75rem;color:var(--muted)}.add{font-size:.78rem;font-weight:900;color:var(--blue);margin-top:3px}.cart{position:sticky;top:12px}.cart-empty{padding:26px 8px;text-align:center;color:var(--muted);border:1px dashed #d4e4db;border-radius:13px}.cart-list{display:grid;gap:9px;max-height:43vh;overflow:auto}.cart-item{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:9px;align-items:center;border-bottom:1px solid #edf2ef;padding:8px 0}.cart-item img{width:50px;height:50px;object-fit:contain;border-radius:9px;background:#f6faf7}.cart-name{font-size:.84rem;font-weight:850}.cart-price{font-size:.78rem;color:var(--muted)}.qty{display:flex;align-items:center;gap:5px}.qty button{width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:900}.qty b{min-width:17px;text-align:center}.total{display:flex;justify-content:space-between;align-items:center;padding:15px 0;margin-top:9px;border-top:1px solid var(--line);font-weight:900}.total strong{font-size:1.45rem;color:var(--green)}.mode-note{background:#f1f8f4;color:#577367;border-radius:11px;padding:10px 12px;font-size:.82rem;line-height:1.45;margin-bottom:10px}.details{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.details[hidden]{display:none}.details .field{margin:10px 0}.history{margin-top:16px}.history-list{display:grid;gap:8px}.sale-row{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;justify-content:space-between;gap:10px;font-size:.85rem}.sale-row strong{display:block}.sale-row small{color:var(--muted)}.suspended{padding:14px;border-radius:13px;background:#fff4e5;border:1px solid #f2d9aa;color:#805a1b;margin-bottom:14px}.footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;color:var(--muted);font-size:.82rem}.badge{display:inline-flex;padding:5px 9px;border-radius:30px;background:#e8f7f0;color:#13815c;font-size:.73rem;font-weight:900}.no-results{padding:25px;text-align:center;color:var(--muted);grid-column:1/-1}[hidden]{display:none!important}
@@ -53,6 +53,10 @@ body{background:radial-gradient(circle at 0 0,#d9f5e8 0,transparent 28%),radial-
  .cart{border-color:#bfe2ce}
 }
 
+
+.returns-panel{margin-top:14px}.returns-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.returns-heading h2{font-size:1.35rem;margin:5px 0}.returns-heading p{margin:0 0 12px}.returns-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:12px 0}.return-results,.return-items{display:grid;gap:9px}.return-sale{width:100%;text-align:left;border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfefc;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px}.return-sale:hover{border-color:#75c7a0;background:#f0fbf5}.return-sale strong{display:block}.return-sale small,.small{font-size:.8rem;color:var(--muted)}.return-selected{border:1px solid #cfe8db;background:#fbfffc;border-radius:16px;padding:15px;margin-top:14px}.return-sale-summary{background:#edf8f1;border-radius:12px;padding:12px;margin-bottom:14px;line-height:1.5}.return-selected h3,.returns-history h3{margin:12px 0 7px;font-size:1rem}.return-item{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 145px;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.return-item input[type=number]{width:100%;padding:9px;border:1px solid #cddfd5;border-radius:9px}.return-item select{width:100%;padding:9px;border:1px solid #cddfd5;border-radius:9px;background:#fff}.return-item-name{font-weight:850}.return-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.return-history{border-top:1px solid var(--line);padding-top:10px}.return-history-row{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:11px;padding:10px;font-size:.84rem}.return-history-row small{display:block;color:var(--muted)}.returns-panel textarea.search{resize:vertical;font-family:inherit}
+@media(max-width:600px){.returns-heading{display:block}.returns-heading .badge{margin-top:8px}.returns-search{grid-template-columns:1fr}.return-item{grid-template-columns:auto minmax(0,1fr) 76px}.return-item select{grid-column:2/4}.return-form-grid{grid-template-columns:1fr}.return-selected{padding:11px}.return-sale{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -63,14 +67,34 @@ body{background:radial-gradient(circle at 0 0,#d9f5e8 0,transparent 28%),radial-
 <section class="welcome"><div class="welcome-copy"><div class="eyebrow">CHISPA NICA · VENTAS</div><h2>¡Hoy es un buen día para vender!</h2><p>Busca tus productos, arma el carrito y registra tu venta en segundos.</p></div><div class="welcome-mark">⚡</div></section>
 <section class="header"><div><div class="kicker">PUNTO DE VENTA</div><h1 id="store-name">Mi caja</h1><p id="store-subtitle">Selecciona productos para comenzar.</p></div><button id="logout" class="btn soft">Salir</button></section>
 <div id="suspended-note" class="suspended" hidden>Tu tienda está suspendida. Puedes consultar el historial, pero no registrar nuevas ventas.</div>
-<div class="tabs"><button class="tab active" data-mode="quick">⚡ Venta rápida</button><button class="tab" data-mode="detailed">🧾 Venta detallada</button></div>
-<div class="layout">
+<div class="tabs"><button class="tab active" data-mode="quick">⚡ Venta rápida</button><button class="tab" data-mode="detailed">🧾 Venta detallada</button><button class="tab" id="returns-tab" type="button">↩️ Devoluciones y garantías</button></div>
+<div class="layout" id="sale-layout">
 <section class="panel"><h2>Selecciona productos</h2><div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" type="search" placeholder="Buscar por nombre o categoría…"></div><div id="product-grid" class="products"><div class="no-results">Cargando productos…</div></div>
 <div class="history"><h2>Ventas recientes</h2><div id="sales-history" class="history-list"><div class="muted">Cargando historial…</div></div></div></section>
 <aside class="panel cart"><h2>🛒 Carrito de venta <span class="badge" id="cart-count">0 artículos</span></h2><div id="cart-list" class="cart-list"><div class="cart-empty">Toca una fotografía para agregar productos.</div></div><div class="total"><span>Total</span><strong id="cart-total">C$ 0.00</strong></div><div class="mode-note" id="mode-note">Venta rápida: agrega productos y registra el pago de contado.</div>
 <div id="details" class="details" hidden><label class="field">Forma de pago<select id="payment-method" class="search"><option value="cash">Contado</option><option value="credit">Crédito</option></select></label><div id="credit-fields" hidden><label class="field">Nombre del cliente<input id="customer-name" maxlength="120"></label><label class="field">Celular del cliente<input id="customer-phone" inputmode="tel" maxlength="30"></label><label class="field">Fecha acordada de pago<input id="due-date" type="date"></label></div></div>
 <button id="finish" class="btn primary wide" disabled>Registrar venta</button><p id="sale-msg" class="msg" role="status" aria-live="polite"></p>
+
 </aside></div>
+<section id="returns-panel" class="panel returns-panel" hidden>
+  <div class="returns-heading"><div><div class="kicker">ATENCIÓN POSVENTA</div><h2>↩️ Devoluciones y garantías</h2><p class="muted">Busca la venta original, selecciona los artículos y registra qué solución recibió el cliente.</p></div><span class="badge">Registro auditable</span></div>
+  <div class="returns-search"><input id="return-search" class="search" type="search" placeholder="N.º de venta, cliente, celular o producto…"><button id="return-search-btn" class="btn primary" type="button">Buscar ventas</button></div>
+  <p id="return-msg" class="msg" role="status" aria-live="polite"></p>
+  <div id="return-search-results" class="return-results"><div class="mode-note">Busca una venta para comenzar.</div></div>
+  <div id="return-selected" class="return-selected" hidden>
+    <div class="return-sale-summary" id="return-sale-summary"></div>
+    <h3>Artículos que devuelve el cliente</h3>
+    <p class="muted small">Marca cada artículo y la cantidad. Solo los productos revisados y aptos para vender volverán al inventario.</p>
+    <div id="return-items" class="return-items"></div>
+    <div class="return-form-grid">
+      <label class="field">Motivo<select id="return-reason" class="search"><option value="defective">Producto defectuoso</option><option value="wrong_item">Producto equivocado</option><option value="changed_mind">El cliente ya no lo desea</option><option value="exchange">Solicitud de cambio</option><option value="other">Otro motivo</option></select></label>
+      <label class="field">Solución<select id="return-resolution" class="search"><option value="refund">Reembolso / ajuste de lo pagado</option><option value="credit_adjustment">Descontar del crédito pendiente</option><option value="exchange">Cambio de producto (registrar el nuevo aparte)</option><option value="warranty">Garantía / revisión / reparación</option></select></label>
+    </div>
+    <label class="field">Observaciones<textarea id="return-notes" class="search" rows="3" maxlength="1000" placeholder="Describe el defecto, el acuerdo o el estado del producto…"></textarea></label>
+    <button id="register-return" class="btn primary wide" type="button">Registrar devolución</button>
+  </div>
+  <div class="history returns-history"><h3>Devoluciones recientes</h3><div id="return-history" class="history-list"><div class="muted">Cargando registros…</div></div></div>
+</section>
 <div class="footer"><span id="account-label">Sesión segura · Inventario sincronizado</span><span>Chispa Nica · Caja</span></div>
 </main>
 </div>
@@ -123,6 +147,54 @@ $('search').addEventListener('input',renderProducts);
 $('product-grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add)});
 $('cart-list').addEventListener('click',e=>{const b=e.target.closest('[data-inc],[data-dec],[data-remove]');if(!b)return;const id=b.dataset.inc||b.dataset.dec||b.dataset.remove,item=cart.get(id);if(!item)return;if(b.dataset.remove!==undefined||b.dataset.dec!==undefined&&item.qty<=1)cart.delete(id);else if(b.dataset.inc!==undefined){const p=products.find(x=>x.id===id);if(p&&item.qty<p.stock)item.qty++;else return say('No hay más existencias disponibles.')}else item.qty--;renderCart()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+
+async function searchReturnSales(){
+ const q=$('return-search').value.trim().toLocaleLowerCase('es');$('return-msg').textContent='Buscando ventas…';
+ try{
+  let query=db.from('sales').select('id,total,paid_amount,balance_due,payment_method,created_at,credit_customers(name,phone),sale_items(id,product_name,quantity,unit_price)').order('created_at',{ascending:false}).limit(100);
+  query=role==='admin'?query.is('vendor_id',null):query.eq('vendor_id',vendor.id);
+  const {data,error}=await query;if(error)throw error;
+  const rows=(data||[]).filter(s=>!q||[s.id,s.created_at,s.credit_customers?.name,s.credit_customers?.phone,...(s.sale_items||[]).map(i=>i.product_name)].join(' ').toLocaleLowerCase('es').includes(q));
+  $('return-search-results').innerHTML=rows.map(s=>'<button type="button" class="return-sale" data-return-sale="'+s.id+'"><span><strong>Venta · '+esc(s.id.slice(0,8).toUpperCase())+' · '+money(s.total)+'</strong><small>'+new Date(s.created_at).toLocaleString('es-NI')+' · '+esc(s.credit_customers?.name||'Cliente de contado')+' · '+(s.sale_items||[]).length+' artículo(s)</small></span><b>Elegir →</b></button>').join('')||'<div class="mode-note">No encontramos ventas que coincidan. Prueba con otro dato.</div>';
+  $('return-msg').textContent=rows.length+' venta(s) encontrada(s).';
+ }catch(e){$('return-msg').textContent=e.message||'No se pudieron buscar las ventas.'}
+}
+let selectedReturnSale=null;
+function selectReturnSale(s){
+ selectedReturnSale=s;$('return-selected').hidden=false;
+ $('return-sale-summary').innerHTML='<strong>Venta '+esc(s.id.slice(0,8).toUpperCase())+'</strong><br>'+new Date(s.created_at).toLocaleString('es-NI')+' · Total original: '+money(s.total)+'<br>Pagado: '+money(s.paid_amount)+' · Saldo pendiente: '+money(s.balance_due);
+ $('return-items').innerHTML=(s.sale_items||[]).map(i=>'<label class="return-item"><input type="checkbox" data-return-check="'+i.id+'"><span><span class="return-item-name">'+esc(i.product_name)+'</span><br><small>Vendidos: '+i.quantity+' · '+money(i.unit_price)+' c/u</small></span><input type="number" min="1" max="'+i.quantity+'" value="1" data-return-qty="'+i.id+'" aria-label="Cantidad a devolver"><select data-return-condition="'+i.id+'" aria-label="Estado del producto"><option value="defective">Defectuoso / no vender</option><option value="resellable">Revisado / apto para vender</option></select></label>').join('');
+ $('return-msg').textContent='Selecciona los artículos que el cliente devuelve.';
+ $('return-selected').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function registerReturn(){
+ if(!selectedReturnSale)return;
+ const items=(selectedReturnSale.sale_items||[]).filter(i=>document.querySelector('[data-return-check="'+i.id+'"]')?.checked).map(i=>({sale_item_id:i.id,quantity:Number(document.querySelector('[data-return-qty="'+i.id+'"]').value),item_condition:document.querySelector('[data-return-condition="'+i.id+'"]').value}));
+ if(!items.length)return $('return-msg').textContent='Marca al menos un artículo.';
+ if(items.some(i=>!Number.isInteger(i.quantity)||i.quantity<1))return $('return-msg').textContent='Revisa las cantidades a devolver.';
+ const b=$('register-return');b.disabled=true;b.textContent='Registrando…';
+ try{
+  const {data,error}=await db.rpc('pos_register_return',{p_sale_id:selectedReturnSale.id,p_items:items,p_reason:$('return-reason').value,p_resolution:$('return-resolution').value,p_notes:$('return-notes').value.trim()||null});
+  if(error)throw error;
+  $('return-msg').textContent='¡Devolución registrada! Valor: '+money(data.returned_value)+'. Reembolso: '+money(data.refund_amount)+'. Ajuste de crédito: '+money(data.credit_adjustment)+'.';
+  $('return-msg').style.color='#147452';$('return-selected').hidden=true;selectedReturnSale=null;$('return-notes').value='';$('return-search').value='';
+  await Promise.all([loadProducts(),loadHistory(),loadReturnHistory(),searchReturnSales()]);
+ }catch(e){$('return-msg').textContent=e.message||'No se pudo registrar la devolución.';$('return-msg').style.color='#a33b34'}
+ finally{b.disabled=false;b.textContent='Registrar devolución'}
+}
+async function loadReturnHistory(){
+ let q=db.from('pos_returns').select('id,sale_id,reason,resolution,refund_amount,credit_adjustment,created_at,pos_return_items(product_name,quantity,item_condition)').order('created_at',{ascending:false}).limit(10);
+ q=role==='admin'?q.is('vendor_id',null):q.eq('vendor_id',vendor.id);
+ const {data,error}=await q;if(error)throw error;
+ $('return-history').innerHTML=(data||[]).map(r=>'<article class="return-history-row"><div><strong>'+esc(({defective:'Defectuoso',wrong_item:'Producto equivocado',changed_mind:'Ya no lo desea',exchange:'Cambio',other:'Otro'})[r.reason]||r.reason)+' · '+esc(({refund:'Reembolso',credit_adjustment:'Ajuste de crédito',exchange:'Cambio',warranty:'Garantía'})[r.resolution]||r.resolution)+'</strong><small>'+new Date(r.created_at).toLocaleString('es-NI')+' · '+(r.pos_return_items||[]).map(i=>esc(i.product_name)+' × '+i.quantity+' ('+(i.item_condition==='defective'?'defectuoso':'apto')+')').join(', ')+'</small></div><b>'+money(Number(r.refund_amount)+Number(r.credit_adjustment))+'</b></article>').join('')||'<div class="muted">Todavía no hay devoluciones registradas.</div>';
+}
+$('returns-tab').addEventListener('click',async()=>{document.querySelectorAll('[data-mode]').forEach(b=>b.classList.remove('active'));$('returns-tab').classList.add('active');$('sale-layout').hidden=true;$('returns-panel').hidden=false;try{await loadReturnHistory()}catch(e){$('return-msg').textContent=e.message}});
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{ $('returns-tab').classList.remove('active');$('sale-layout').hidden=false;$('returns-panel').hidden=true; }));
+$('return-search-btn').addEventListener('click',searchReturnSales);
+$('return-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchReturnSales()}});
+$('return-search-results').addEventListener('click',e=>{const b=e.target.closest('[data-return-sale]');if(!b)return;searchReturnSales().then(async()=>{let q=db.from('sales').select('id,total,paid_amount,balance_due,payment_method,created_at,credit_customers(name,phone),sale_items(id,product_name,quantity,unit_price)').eq('id',b.dataset.returnSale);q=role==='admin'?q.is('vendor_id',null):q.eq('vendor_id',vendor.id);const {data,error}=await q.single();if(error)throw error;selectReturnSale(data)}).catch(err=>$('return-msg').textContent=err.message)});
+$('register-return').addEventListener('click',registerReturn);
+
 $('payment-method').addEventListener('change',toggleCredit);$('finish').addEventListener('click',finishSale);
 try{makeDb();db.auth.getSession().then(async({data,error})=>{if(error)throw error;if(data.session)await openSession(data.session)}).catch(e=>authMsg(e.message))}catch(e){authMsg(e.message)}
 })();
