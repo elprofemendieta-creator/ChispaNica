@@ -49,7 +49,7 @@ declare
   v_name text := nullif(left(trim(coalesce(p_product_name, '')), 140), '');
 begin
   if p_visitor_id is null then return; end if;
-  if p_event_type not in ('page_view','product_view') then return; end if;
+  if p_event_type is null or p_event_type not in ('page_view','product_view') then return; end if;
   if p_event_type = 'product_view' and v_name is null then return; end if;
   if p_event_type = 'page_view' then
     v_name := null;
