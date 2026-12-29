@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dff7ef">
+<meta name="robots" content="noindex,follow">
+<title>Estadísticas públicas | ChispaNica</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{font-family:Nunito,system-ui,sans-serif;color:#203747;background:#f1faf6;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#e8f8f1,#f3f7ff 65%,#fff4e8)}
+.wrap{width:min(100% - 28px,960px);margin:0 auto;padding:24px 0 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{font-weight:1000;font-size:1.25rem;color:#147d64;text-decoration:none}.brand span{color:#f39a35}
+.back{color:#167d65;text-decoration:none;font-weight:900;border:1px solid #cde8dc;padding:9px 13px;border-radius:12px;background:#ffffffb8}
+.hero{background:linear-gradient(125deg,#137f69,#218fac);color:white;border-radius:24px;padding:26px;box-shadow:0 16px 35px #1c746b20}
+.kicker{font-size:.75rem;letter-spacing:.12em;font-weight:900;opacity:.85}.hero h1{margin:5px 0;font-size:clamp(1.7rem,5vw,2.5rem)}.hero p{margin:0;color:#e3fff7}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.metric{background:white;border:1px solid #e0eee8;border-radius:18px;padding:18px;box-shadow:0 8px 22px #294d3b0b;min-width:0}
+.metric .icon{font-size:1.35rem}.metric strong{display:block;font-size:clamp(1.65rem,5vw,2.2rem);line-height:1.25;color:#14856c;font-weight:1000}.metric span:last-child{font-size:.88rem;color:#61757a;font-weight:800}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{background:#fff;border:1px solid #e0eee8;border-radius:18px;padding:18px;box-shadow:0 8px 22px #294d3b0b;min-width:0}
+.panel h2{margin:0 0 12px;font-size:1.05rem}.rows{display:grid;gap:11px}.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.88rem}.item b{overflow-wrap:anywhere}.track{height:7px;border-radius:10px;background:#edf3f1;overflow:hidden;grid-column:1/-1}.track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#21a67f,#45b5cb)}
+.note{font-size:.82rem;color:#63767b;text-align:center;margin:20px 0 0}.error{padding:13px;background:#fff0e8;border:1px solid #f2c8ad;color:#8d4827;border-radius:12px;font-weight:800}.loading{color:#6b7d80;text-align:center;padding:25px}
+@media(min-width:700px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.columns{grid-template-columns:1fr}.hero{padding:22px}.metric{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="index.html">⚡ Chispa<span>Nica</span></a><a class="back" href="index.html">← Volver a ChispaNica</a></header>
+<section class="hero"><div class="kicker">COMUNIDAD CHISPA NICA</div><h1>📊 Estadísticas de visitas</h1><p>Así se mueve nuestra comunidad digital.</p></section>
+<div id="loading" class="loading">Cargando estadísticas…</div>
+<div id="error" class="error" hidden>No se pudieron cargar las estadísticas. Intenta nuevamente más tarde.</div>
+<div id="dashboard" hidden>
+<section class="metrics">
+<article class="metric"><span class="icon">👣</span><strong id="today-visits">—</strong><span>Visitas hoy</span></article>
+<article class="metric"><span class="icon">🧑‍🤝‍🧑</span><strong id="today-unique">—</strong><span>Personas únicas hoy</span></article>
+<article class="metric"><span class="icon">📅</span><strong id="month-visits">—</strong><span>Visitas este mes</span></article>
+<article class="metric"><span class="icon">🌟</span><strong id="month-unique">—</strong><span>Personas únicas este mes</span></article>
+</section>
+<section class="metrics">
+<article class="metric"><span class="icon">🌐</span><strong id="total-visits">—</strong><span>Visitas acumuladas</span></article>
+<article class="metric"><span class="icon">🙋</span><strong id="total-unique">—</strong><span>Personas únicas acumuladas</span></article>
+</section>
+<section class="columns">
+<article class="panel"><h2>📄 Páginas más visitadas este mes</h2><div class="rows" id="pages"></div></article>
+<article class="panel"><h2>🚦 ¿De dónde llegan?</h2><div class="rows" id="sources"></div></article>
+<article class="panel"><h2>📱 Dispositivos</h2><div class="rows" id="devices"></div></article>
+<article class="panel"><h2>🛍️ Productos más consultados</h2><div class="rows" id="products"></div></article>
+</section>
+</div>
+<p class="note">Datos agregados y anónimos. No mostramos nombres, correos, teléfonos ni direcciones IP. Las personas únicas se estiman mediante un identificador aleatorio guardado en el navegador.</p>
+</div>
+<script src="config.js"></script>
+<script>
+(async function(){
+ const cfg=window.CHISPA_CONFIG||{},key=cfg.SUPABASE_ANON_KEY,url=String(cfg.SUPABASE_URL||'').replace(/\\/$/,'');
+ const loading=document.getElementById('loading'),error=document.getElementById('error'),dashboard=document.getElementById('dashboard');
+ const fmt=n=>Number(n||0).toLocaleString('es-NI');
+ function renderList(id,items){
+  const root=document.getElementById(id);
+  if(!Array.isArray(items)||!items.length){root.innerHTML='<p class="note">Todavía no hay datos.</p>';return}
+  const max=Math.max(1,...items.map(x=>Number(x.total)||0));
+  root.innerHTML=items.map(x=>'<div class="item"><b>'+escapeHtml(x.label)+'</b><span>'+fmt(x.total)+'</span><div class="track"><i style="width:'+Math.max(2,Math.min(100,(Number(x.total)||0)/max*100))+'%"></i></div></div>').join('');
+ }
+ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ try{
+  if(!url||!key)throw new Error('Configuración no disponible');
+  const response=await fetch(url+'/rest/v1/rpc/get_public_analytics_summary',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:'{}'});
+  if(!response.ok)throw new Error('Servicio no disponible ('+response.status+')');
+  const data=await response.json();
+  ['today-visits','today-unique','month-visits','month-unique','total-visits','total-unique'].forEach((id,i)=>{
+   const keys=['today_visits','today_unique','month_visits','month_unique','total_visits','total_unique'];document.getElementById(id).textContent=fmt(data[keys[i]]);
+  });
+  renderList('pages',data.pages);renderList('sources',data.sources);renderList('devices',data.devices);renderList('products',data.products);
+  loading.hidden=true;dashboard.hidden=false;
+ }catch(err){loading.hidden=true;error.hidden=false}
+})();
+</script>
+</body>
+</html>
