@@ -49,6 +49,17 @@
 <p id="vendor-list-msg" class="market-msg" aria-live="polite"></p>
 </section>
 <section class="admin-panel"><h2>📊 Resumen general del marketplace</h2><div class="vendor-form"><label>Desde<input id="report-from" type="date"></label><label>Hasta<input id="report-to" type="date"></label><div class="wide vendor-actions"><button id="report-refresh" type="button" class="btn btn-outline">Actualizar informe</button></div></div><div id="market-kpis" class="admin-stats"><article><b>—</b><span>Vendedores activos</span></article><article><b>—</b><span>Productos públicos</span></article><article><b>—</b><span>Subastas activas</span></article><article><b>—</b><span>Ingresos registrados</span></article></div><p id="market-kpi-msg" class="market-msg"></p><h3>Informe individual de vendedores</h3><p>Ventas, costos, ganancias y mensualidades recibidas dentro del rango seleccionado.</p><div id="vendor-report" class="admin-list"><div class="vendor-empty">Selecciona un rango y actualiza el informe.</div></div></section>
+<section class="admin-panel">
+<h2>🔔 Avisos a la comunidad</h2>
+<p>Envía una notificación a los clientes que aceptaron recibir avisos en ChispaNica.</p>
+<form id="push-campaign-form" class="vendor-form">
+<label>Tipo de aviso<select id="push-campaign-type"><option value="new">📦 Nueva mercancía</option><option value="auction">🔨 Nueva subasta</option><option value="promo">🏷️ Promoción o descuento</option><option value="general">📣 Aviso general</option></select></label>
+<label>Destino<select id="push-campaign-destination"><option value="/index.html#catalogo">Tienda</option><option value="/index.html#subastas">Subastas</option><option value="/index.html">Inicio</option></select></label>
+<label class="wide">Título<input id="push-campaign-title" maxlength="70" value="⚡ ¡Nueva mercancía!" required></label>
+<label class="wide">Mensaje<textarea id="push-campaign-body" maxlength="180" rows="2" required>Ya llegaron productos nuevos a ChispaNica. ¡Ven a descubrirlos!</textarea></label>
+<div class="wide vendor-actions"><button id="push-campaign-send" class="btn btn-primary">Enviar notificación</button></div>
+</form><p id="push-campaign-msg" class="market-msg" aria-live="polite"></p>
+</section>
 <section class="admin-panel"><h2>🗓️ Calendario anual de mensualidades</h2><p>Consulta qué meses están cubiertos por pagos normales o prepagos consecutivos.</p><div class="vendor-form"><label>Vendedor<select id="calendar-vendor"><option value="">Selecciona vendedor</option></select></label><label>Año<input id="calendar-year" type="number" min="2020" max="2100"></label></div><div id="vendor-calendar" class="admin-list"><div class="vendor-empty">Selecciona un vendedor.</div></div></section>
 <section class="admin-panel">
 <h2>💳 Registrar mensualidad / prepago</h2>
