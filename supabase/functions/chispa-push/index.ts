@@ -29,10 +29,10 @@ async function authorized(req: Request) {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return json({ error: "Método no permitido." }, 405);
+  if (req.method !== "POST" && req.method !== "GET") return json({ error: "Método no permitido." }, 405);
   try {
-    const body = await req.json();
-    const action = String(body.action || "");
+    const body = req.method === "POST" ? await req.json() : {};
+    const action = String(body.action || new URL(req.url).searchParams.get("action") || "");
     const settings = await vapid();
 
     if (action === "public-key") return json({ publicKey: settings.public_key });
