@@ -1,4 +1,4 @@
-/* ChispaNica · métricas públicas anónimas. No recopila IP, nombre, correo ni teléfono. */
+/* ChispaNica · métricas públicas anónimas. No guarda IP, nombre, correo ni teléfono en la tabla de métricas. */
 (function () {
   'use strict';
   const cfg = window.CHISPA_CONFIG || {};
