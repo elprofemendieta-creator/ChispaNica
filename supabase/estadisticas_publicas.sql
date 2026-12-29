@@ -83,7 +83,8 @@ end;
 $$;
 
 revoke all on function public.record_public_analytics_event(uuid,text,text,text,text,uuid,text) from public;
-grant execute on function public.record_public_analytics_event(uuid,text,text,text,text,uuid,text) to anon, authenticated;
+grant execute on function public.record_public_analytics_event(uuid,text,text,text,text,uuid,text) to anon;
+revoke execute on function public.record_public_analytics_event(uuid,text,text,text,text,uuid,text) from authenticated;
 
 create or replace function public.get_public_analytics_summary()
 returns jsonb
@@ -143,7 +144,8 @@ as $$
 $$;
 
 revoke all on function public.get_public_analytics_summary() from public;
-grant execute on function public.get_public_analytics_summary() to anon, authenticated;
+grant execute on function public.get_public_analytics_summary() to anon;
+revoke execute on function public.get_public_analytics_summary() from authenticated;
 
 comment on schema analytics_private is 'Almacenamiento privado para métricas anónimas de ChispaNica.';
 comment on table analytics_private.events is 'Eventos anónimos de navegación y consulta de productos; sin IP ni datos de contacto.';
