@@ -52,9 +52,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 <article class="panel"><h2>🛍️ Productos más consultados</h2><div class="rows" id="products"></div></article>
 </section>
 </div>
-<p class="note">Datos agregados y anónimos. No mostramos nombres, correos, teléfonos ni direcciones IP. Las personas únicas se estiman mediante un identificador aleatorio guardado en el navegador.</p>
+<p class="note">Datos agregados y anónimos. La tabla de métricas no guarda nombres, correos, teléfonos ni direcciones IP. Las personas únicas se estiman mediante un identificador aleatorio guardado en el navegador.</p>
 </div>
 <script src="config.js"></script>
+<script src="analytics.js?v=20261229"></script>
 <script>
 (async function(){
  const cfg=window.CHISPA_CONFIG||{},key=cfg.SUPABASE_ANON_KEY,url=String(cfg.SUPABASE_URL||'').replace(/\\/$/,'');
