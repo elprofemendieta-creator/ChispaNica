@@ -58,7 +58,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
 <script src="analytics.js?v=20261229"></script>
 <script>
 (async function(){
- const cfg=window.CHISPA_CONFIG||{},key=cfg.SUPABASE_ANON_KEY,url=String(cfg.SUPABASE_URL||'').replace(/\\/$/,'');
+ const cfg=window.CHISPA_CONFIG||{},key=cfg.SUPABASE_ANON_KEY,url=String(cfg.SUPABASE_URL||'').replace(/\/$/,'');
  const loading=document.getElementById('loading'),error=document.getElementById('error'),dashboard=document.getElementById('dashboard');
  const fmt=n=>Number(n||0).toLocaleString('es-NI');
  function renderList(id,items){
@@ -78,7 +78,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;ma
   });
   renderList('pages',data.pages);renderList('sources',data.sources);renderList('devices',data.devices);renderList('products',data.products);
   loading.hidden=true;dashboard.hidden=false;
- }catch(err){loading.hidden=true;error.hidden=false}
+ }catch(err){console.error('Estadísticas ChispaNica:',err);loading.hidden=true;error.hidden=false;error.textContent='No se pudieron cargar las estadísticas: '+(err&&err.message?err.message:'Error de conexión')+'. Puedes recargar la página.'}
 })();
 </script>
 </body>
