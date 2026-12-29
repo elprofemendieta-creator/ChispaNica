@@ -212,5 +212,18 @@ $('vendor-form').addEventListener('submit',async e=>{
 $('report-refresh').addEventListener('click',loadDashboard);
 $('vendor-refresh').addEventListener('click',loadVendors);
 $('market-logout').addEventListener('click',async()=>{if(db)await db.auth.signOut();session=null;$('market-app').hidden=true;$('market-login').hidden=false});
+
+$('push-campaign-type').addEventListener('change',()=>{
+ const presets={new:['⚡ ¡Nueva mercancía!','Ya llegaron productos nuevos a ChispaNica. ¡Ven a descubrirlos!','/index.html#catalogo'],auction:['🔨 ¡Nueva subasta!','Hay una nueva subasta esperándote. ¡Participa!','/index.html#subastas'],promo:['🏷️ ¡Promoción en ChispaNica!','Aprovecha los nuevos descuentos disponibles.','/index.html#catalogo'],general:['📣 Novedades de ChispaNica','Tenemos novedades para ti. ¡Visítanos!','/index.html']};
+ const p=presets[$('push-campaign-type').value];$('push-campaign-title').value=p[0];$('push-campaign-body').value=p[1];$('push-campaign-destination').value=p[2];
+});
+$('push-campaign-form').addEventListener('submit',async e=>{
+ e.preventDefault();const b=$('push-campaign-send');b.disabled=true;msg('push-campaign-msg','Enviando notificaciones…');
+ try{const {data:{session:current}}=await db.auth.getSession();if(!current)throw Error('Tu sesión venció. Vuelve a entrar.');
+ const response=await fetch(C.SUPABASE_URL.replace(/\/$/,'')+'/functions/v1/chispa-push',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+current.access_token},body:JSON.stringify({action:'send',title:$('push-campaign-title').value,body:$('push-campaign-body').value,url:$('push-campaign-destination').value})});
+ const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'No se pudo enviar el aviso.');
+ msg('push-campaign-msg','Aviso enviado: '+result.sent+' dispositivos. '+(result.expired?'Suscripciones vencidas retiradas: '+result.expired+'.':'')+(result.failed?' Fallos: '+result.failed+'.':''),'ok');
+ }catch(error){msg('push-campaign-msg',error.message,'error')}finally{b.disabled=false}
+});
 init().catch(e=>$('market-login-msg').textContent=e.message);
 })();
