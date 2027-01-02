@@ -18,14 +18,15 @@ window.CHISPA_CONFIG = isMarketplaceTest
       WHATSAPP_NUMBER: "50588170531"
     };
 
-// Configuración aislada del punto de venta:
-// en el preview marketplace-foundation, SOLO /ventas usa producción.
-// El resto de la web conserva CHISPA_CONFIG (base DEV).
-window.CHISPA_POS_CONFIG =
-  window.location.hostname.toLowerCase() === 'marketplace-foundation--chispanica.netlify.app'
-    ? {
-        SUPABASE_URL: "https://vrfdvythxysbhugrermx.supabase.co",
-        SUPABASE_ANON_KEY: "sb_publishable_qomvhRRFkvrepVZkJgAJaw_JMLuWh_t",
-        WHATSAPP_NUMBER: "50588170531"
-      }
-    : window.CHISPA_CONFIG;
+// Configuración aislada del punto de venta.
+// Toda ruta /ventas en cualquier hostname de este sitio usa producción.
+// Incluye alias de rama y enlaces de deploy inmutable.
+const isChispaHost = window.location.hostname.toLowerCase().endsWith('chispanica.netlify.app');
+const isPosPage = window.location.pathname.toLowerCase().startsWith('/ventas');
+window.CHISPA_POS_CONFIG = isChispaHost && isPosPage
+  ? {
+      SUPABASE_URL: "https://vrfdvythxysbhugrermx.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_qomvhRRFkvrepVZkJgAJaw_JMLuWh_t",
+      WHATSAPP_NUMBER: "50588170531"
+    }
+  : window.CHISPA_CONFIG;
